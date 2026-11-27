@@ -1,0 +1,614 @@
+"use strict";
+const shapes = {
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/>',
+  book: '<path d="M3 4.5c3-1 6-.5 9 1.2 3-1.7 6-2.2 9-1.2v14c-3-1-6-.5-9 1.2-3-1.7-6-2.2-9-1.2zM12 6v13"/>',
+  flask: '<path d="M9 3h6m-5 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10"/>',
+  box: '<path d="m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5m-9 5L3 7m9 5v10M7.5 4.5l9 5"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',
+  play: '<path d="m7 4 12 8-12 8z" fill="currentColor" stroke="none"/>',
+  data: '<ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 6v12c0 4.5 16 4.5 16 0V6M4 12c0 4.5 16 4.5 16 0"/>',
+  split:
+    '<path d="M6 3v5c0 5 12 3 12 8v5M6 12v9"/><circle cx="6" cy="3" r="2"/><circle cx="18" cy="21" r="2"/>',
+  trend: '<path d="M3 4v16h18M6 15l5-6 4 3 5-7"/>',
+  tree: '<path d="M12 6v6H5v6m7-6h7v6"/><rect x="9" y="2" width="6" height="4" rx="1"/><rect x="2" y="18" width="6" height="4" rx="1"/><rect x="16" y="18" width="6" height="4" rx="1"/>',
+  target:
+    '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  cloud:
+    '<path d="M5 17a4 4 0 0 1 0-8 7 7 0 0 1 13-2 5 5 0 0 1 0 10M12 21V11m-3 3 3-3 3 3"/>',
+  pulse: '<path d="M2 12h5l3-8 4 16 3-8h5"/>',
+  check: '<path d="m4 12 5 5L20 6"/>',
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',
+};
+const icon = (k) =>
+  '<svg class="ico" aria-hidden="true" viewBox="0 0 24 24">' +
+  (shapes[k] || shapes.book) +
+  "</svg>";
+const e = (s) =>
+  String(s).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+const moduleIcons = [
+  "target",
+  "data",
+  "split",
+  "trend",
+  "tree",
+  "layers",
+  "cloud",
+  "pulse",
+];
+const colors = ["lilac", "mint", "amber", "blue"];
+const stages = ["Разбор", "Тренажёр I", "Тренажёр II", "Практика", "Проверка"];
+const key = "gradient-ml-course-v1";
+let state = { done: {}, notes: {}, quiz: {}, last: [0, 0] };
+try {
+  const prior = JSON.parse(localStorage.getItem(key));
+  if (prior && typeof prior === "object")
+    for (const k of Object.keys(state))
+      if (prior[k] && typeof prior[k] === "object") state[k] = prior[k];
+} catch {}
+function save(section, item) {
+  try {
+    const stored = JSON.parse(localStorage.getItem(key)) || {};
+    // Another tab may have completed an exercise since this page opened.
+    for (const field of ["done", "notes", "quiz"]) {
+      const change = field === section ? { [item]: state[field][item] } : {};
+      state[field] = { ...state[field], ...stored[field], ...change };
+    }
+    if (section !== "last" && Array.isArray(stored.last))
+      state.last = stored.last;
+    localStorage.setItem(key, JSON.stringify(state));
+  } catch {
+    document.querySelector("#save-warning").hidden = false;
+  }
+}
+const id = (m, s) => m + "-" + s;
+const done = (m, s) => state.done[id(m, s)] === true;
+const count = (m) => stages.filter((_, s) => done(m, s)).length;
+const total = () => course.reduce((sum, _, m) => sum + count(m), 0);
+const max = course.length * stages.length;
+const link = (m, s = 0) => "#lesson/" + (m + 1) + "/" + (s + 1);
+const nextStage = (m) => {
+  const s = stages.findIndex((_, i) => !done(m, i));
+  return s < 0 ? 0 : s;
+};
+function resume() {
+  let [m, s] = Array.isArray(state.last) ? state.last : [0, 0];
+  if (!course[m] || !stages[s]) return [0, 0];
+  if (!done(m, s)) return [m, s];
+  for (let i = 0; i < course.length; i++) {
+    let n = (m + i) % course.length;
+    if (count(n) < stages.length) return [n, nextStage(n)];
+  }
+  return [0, 0];
+}
+function mark(m, s) {
+  state.done[id(m, s)] = true;
+  save("done", id(m, s));
+}
+const tile = (glyph, color) =>
+  '<span class="icon-tile ' + color + '">' + icon(glyph) + "</span>";
+function row(m, full = false) {
+  const c = course[m],
+    n = count(m);
+  return (
+    '<a class="module-row" href="' +
+    link(m, nextStage(m)) +
+    '">' +
+    tile(moduleIcons[m], colors[m % 4]) +
+    '<div class="row-text"><strong class="row-title">' +
+    e(c.title) +
+    "</strong>" +
+    (full ? "<p>" + e(c.subtitle) + "</p>" : "") +
+    '<div class="row-meta">Модуль ' +
+    String(m + 1).padStart(2, "0") +
+    " · " +
+    e(c.duration) +
+    " · " +
+    (n === 5 ? "Завершён" : n ? n + "/5 этапов" : "5 этапов") +
+    '</div></div><span class="row-play">' +
+    icon(n === 5 ? "check" : "play") +
+    "</span></a>"
+  );
+}
+function progress() {
+  const t = total(),
+    per = Math.round((t / max) * 100);
+  return (
+    '<section class="panel progress-card"><h2>Ваш прогресс</h2><div class="progress-num">' +
+    per +
+    '%</div><div class="bar" role="progressbar" aria-label="Завершённые этапы" aria-valuenow="' +
+    per +
+    '" aria-valuemin="0" aria-valuemax="100"><i style="width:' +
+    per +
+    '%"></i></div><p>' +
+    t +
+    " из " +
+    max +
+    " этапов · " +
+    course.filter((_, m) => count(m) === 5).length +
+    " из 8 модулей</p></section>"
+  );
+}
+const pagehead = (sup, title, sub) =>
+  '<div class="pagehead"><span class="overline">' +
+  sup +
+  "</span><h1>" +
+  title +
+  "</h1><p>" +
+  sub +
+  "</p></div>";
+const view = document.querySelector("#view");
+let resizeObserver;
+function observe(el, fn) {
+  resizeObserver?.disconnect();
+  resizeObserver = new ResizeObserver(fn);
+  resizeObserver.observe(el);
+}
+function home() {
+  let [m, s] = resume();
+  view.replaceChildren(
+    document.querySelector("#hero-template").content.cloneNode(true),
+  );
+  document.querySelector("#continue").href =
+    total() === max ? "#projects" : link(m, s);
+  document.querySelector("#continue-label").textContent =
+    total() === max
+      ? "Перейти к проектам"
+      : total()
+        ? "Продолжить обучение"
+        : "Начать обучение";
+  view.insertAdjacentHTML(
+    "beforeend",
+    '<div class="stats">' +
+      [
+        ["book", "lilac", "8", "учебных модулей"],
+        ["flask", "mint", "16", "тренажёров"],
+        ["box", "amber", "2", "проекта на Python"],
+      ]
+        .map(
+          ([k, c, n, t]) =>
+            '<div class="stat">' +
+            tile(k, c) +
+            "<div><b>" +
+            n +
+            "</b><small>" +
+            t +
+            "</small></div></div>",
+        )
+        .join("") +
+      '</div><div class="overview-grid"><section class="panel"><div class="sectionhead"><h2>Программа курса</h2><a class="textlink" href="#modules">Все модули</a></div><div class="module-list">' +
+      course
+        .slice(0, 4)
+        .map((_, i) => row(i))
+        .join("") +
+      '</div></section><aside class="rail">' +
+      progress() +
+      '<section class="panel profile-card"><div class="overline">Ваша база</div><h2>Из backend в ML</h2><p>В Trady вы индексировали 30 000 токенов в день, в Shogun снижали задержку исполнения. Здесь тот же опыт пригодится для построения признаков, временного разбиения и мониторинга модели.</p><div class="chips"><span>Rust</span><span>TypeScript</span><span>ClickHouse</span></div></section></aside></div>',
+  );
+  const c = document.querySelector("#terrain");
+  observe(c, () => drawTerrain(c));
+  drawTerrain(c);
+}
+function renderModules() {
+  view.innerHTML =
+    pagehead(
+      "Учебный маршрут",
+      "Учебные модули",
+      "В каждом модуле — разбор, два тренажёра, самостоятельная работа и проверка. Открывайте их по порядку или возвращайтесь к нужной теме.",
+    ) +
+    '<div class="overview-grid"><section class="panel module-list full">' +
+    course.map((_, m) => row(m, true)).join("") +
+    "</section>" +
+    progress() +
+    "</div>";
+}
+function lesson(m, s) {
+  const c = course[m];
+  state.last = [m, s];
+  save("last");
+  view.innerHTML =
+    pagehead(
+      "Модуль " + String(m + 1).padStart(2, "0") + " / 08 · " + e(c.duration),
+      e(c.title),
+      e(c.subtitle),
+    ) +
+    '<div class="lesson-grid"><div><nav class="step-tabs" aria-label="Этапы урока">' +
+    stages
+      .map(
+        (t, i) =>
+          '<a href="' +
+          link(m, i) +
+          '" data-stage="' +
+          i +
+          '"' +
+          (i === s ? ' aria-current="step"' : "") +
+          ">" +
+          (done(m, i) ? "✓ " : "") +
+          t +
+          "</a>",
+      )
+      .join("") +
+    '</nav><section class="panel stage-card"><div class="step-title">Этап ' +
+    (s + 1) +
+    ' из 5</div><div id="stage"></div><div class="lesson-nav" id="stage-nav"></div></section></div><aside class="rail">' +
+    progress() +
+    '<section class="panel lesson-toc"><h2>Модули</h2>' +
+    course
+      .map(
+        (l, i) =>
+          '<a href="' +
+          link(i, nextStage(i)) +
+          '"' +
+          (m === i ? ' aria-current="page"' : "") +
+          ">" +
+          String(i + 1).padStart(2, "0") +
+          " · " +
+          e(l.title) +
+          "</a>",
+      )
+      .join("") +
+    "</section></aside></div>";
+  const box = document.querySelector("#stage");
+  function updateProgress() {
+    const p = view.querySelector(".progress-card");
+    p.outerHTML = progress();
+    const tab = view.querySelector('[data-stage="' + s + '"]');
+    tab.textContent = (done(m, s) ? "✓ " : "") + stages[s];
+    nav();
+  }
+  function complete() {
+    mark(m, s);
+    updateProgress();
+  }
+  function nav() {
+    const holder = document.querySelector("#stage-nav");
+    holder.innerHTML = "";
+    if (s === 0 && !done(m, 0)) {
+      const b = document.createElement("button");
+      b.className = "btn";
+      b.textContent = "Разбор изучен";
+      b.onclick = complete;
+      holder.append(b);
+    }
+    if (done(m, s)) {
+      const a = document.createElement("a");
+      a.className = "btn";
+      a.href =
+        s < 4
+          ? link(m, s + 1)
+          : m < 7
+            ? link(m + 1, nextStage(m + 1))
+            : "#projects";
+      a.textContent =
+        s < 4 ? "Следующий этап" : m < 7 ? "Следующий модуль" : "К проектам";
+      holder.append(a);
+    }
+  }
+  if (s === 0) {
+    box.className = "lesson-body";
+    box.innerHTML =
+      c.sections
+        .map((x) => "<h2>" + e(x.title) + "</h2><p>" + e(x.body) + "</p>")
+        .join("") +
+      '<a class="textlink aside-link" href="' +
+      e(c.resource.url) +
+      '" target="_blank" rel="noopener">' +
+      e(c.resource.label) +
+      "</a>";
+  }
+  if (s === 1 || s === 2)
+    workshop(box, workshops[m][s - 1], complete, done(m, s));
+  if (s === 3) {
+    box.className = "practice";
+    box.innerHTML =
+      "<h2>Самостоятельная работа</h2><p>" +
+      e(c.exercise) +
+      "</p><details><summary>Критерий готовности</summary><p>" +
+      e(c.criteria) +
+      '</p></details><label for="note">Ваше решение или ссылка на результат</label><textarea id="note" name="solution" placeholder="Например, MAE базовой модели равна…"></textarea><small class="hint">Заметки и прогресс сохраняются в этом браузере.</small><div class="lesson-nav"><button class="btn secondary" id="practice-done">Отметить выполнение</button></div>';
+    const input = box.querySelector("textarea"),
+      b = box.querySelector("button");
+    input.value = state.notes[m] || "";
+    b.disabled = !input.value.trim() || done(m, s);
+    input.oninput = () => {
+      state.notes[m] = input.value;
+      save("notes", m);
+      b.disabled = !input.value.trim() || done(m, s);
+    };
+    b.onclick = () => {
+      complete();
+      b.disabled = true;
+      b.textContent = "Практика выполнена";
+    };
+    if (done(m, s)) b.textContent = "Практика выполнена";
+  }
+  if (s === 3) {
+    const resources =
+      m === 3 || m === 5
+        ? '<a class="textlink" href="#lab">Открыть лабораторию</a>'
+        : '<a class="textlink" href="#projects">Исходный код и данные проектов</a>';
+    box.insertAdjacentHTML("beforeend", resources);
+  }
+  if (s === 4) {
+    const q = c.quiz;
+    box.innerHTML =
+      "<h2>" +
+      e(q.question) +
+      '</h2><div class="answers">' +
+      q.options
+        .map(
+          (o, i) =>
+            '<button class="answer" data-answer="' +
+            i +
+            '" aria-pressed="false">' +
+            e(o) +
+            "</button>",
+        )
+        .join("") +
+      '</div><div aria-live="polite" id="reply"></div>';
+    const show = (i) => {
+      box
+        .querySelectorAll(".answer")
+        .forEach((b) =>
+          b.setAttribute("aria-pressed", Number(b.dataset.answer) === i),
+        );
+      const t = box.querySelector("#reply");
+      t.className = "feedback";
+      t.textContent =
+        (i === q.correct ? "Верно. " : "Попробуйте ещё раз. ") + q.explanation;
+    };
+    box.querySelectorAll(".answer").forEach(
+      (b) =>
+        (b.onclick = () => {
+          const i = Number(b.dataset.answer);
+          state.quiz[m] = i;
+          save("quiz", m);
+          show(i);
+          if (i === q.correct) complete();
+        }),
+    );
+    if (Number.isInteger(state.quiz[m])) show(state.quiz[m]);
+  }
+  nav();
+}
+function workshop(box, x, complete, wasDone) {
+  box.innerHTML =
+    "<h2>" +
+    e(x.prompt) +
+    "</h2>" +
+    (x.data.length
+      ? '<div class="exercise-data">' + x.data.map(e).join("<br>") + "</div>"
+      : "") +
+    '<div class="answers" id="inputs"></div><button class="btn secondary" id="submit">Проверить ответ</button><details><summary>Подсказка</summary><p>' +
+    e(x.hint) +
+    '</p></details><div aria-live="polite" id="reply"></div>';
+  const area = box.querySelector("#inputs"),
+    reply = box.querySelector("#reply");
+  let order = x.options.map((_, i) => i);
+  if (x.type === "number")
+    area.innerHTML =
+      '<label for="numeric">Числовой ответ</label><input class="numinput" id="numeric" name="answer" type="text" inputmode="decimal" autocomplete="off">';
+  if (x.type === "multi")
+    area.innerHTML = x.options
+      .map(
+        (o, i) =>
+          '<label class="checkoption"><input type="checkbox" name="answers" value="' +
+          i +
+          '">' +
+          e(o) +
+          "</label>",
+      )
+      .join("");
+  if (x.type === "order") {
+    if (order.join() === x.expected.join()) order.reverse();
+    const paint = () => {
+      area.innerHTML =
+        '<ol class="orderlist">' +
+        order
+          .map(
+            (k, i) =>
+              '<li><div class="orderline"><span>' +
+              e(x.options[k]) +
+              '</span><button class="move" data-at="' +
+              i +
+              '" data-d="-1" ' +
+              (!i ? "disabled" : "") +
+              ' aria-label="Выше: ' +
+              e(x.options[k]) +
+              '">Выше</button><button class="move" data-at="' +
+              i +
+              '" data-d="1" ' +
+              (i === order.length - 1 ? "disabled" : "") +
+              ' aria-label="Ниже: ' +
+              e(x.options[k]) +
+              '">Ниже</button></div></li>',
+          )
+          .join("") +
+        "</ol>";
+      area.querySelectorAll("button").forEach(
+        (b) =>
+          (b.onclick = () => {
+            const i = +b.dataset.at,
+              j = i + +b.dataset.d;
+            [order[i], order[j]] = [order[j], order[i]];
+            paint();
+            const moved =
+              area.querySelector(
+                '[data-at="' + j + '"][data-d="' + b.dataset.d + '"]:enabled',
+              ) || area.querySelector('[data-at="' + j + '"]:enabled');
+            moved?.focus();
+          }),
+      );
+    };
+    paint();
+  }
+  if (wasDone) {
+    reply.className = "hint";
+    reply.textContent = "Этап уже пройден. Можно решить ещё раз.";
+  }
+  box.querySelector("#submit").onclick = () => {
+    let ok = false;
+    if (x.type === "number") {
+      const raw = area.querySelector("input").value.trim().replace(",", ".");
+      ok =
+        raw !== "" &&
+        Number.isFinite(Number(raw)) &&
+        Math.abs(Number(raw) - x.expected) <= (x.tolerance ?? 1e-8);
+    }
+    if (x.type === "multi") {
+      const vals = Array.from(
+        area.querySelectorAll(":checked"),
+        (el) => +el.value,
+      );
+      ok = vals.join() === [...x.expected].sort((a, b) => a - b).join();
+    }
+    if (x.type === "order") ok = order.join() === x.expected.join();
+    reply.className = "feedback";
+    reply.textContent = ok
+      ? "Верно. " + x.explanation
+      : "Пока не сходится. " + x.hint;
+    if (ok) complete();
+  };
+}
+function laboratory() {
+  view.innerHTML =
+    pagehead(
+      "Эксперимент",
+      "Лаборатория градиента",
+      "Обучите линейную регрессию на 442 реальных наблюдениях Diabetes. Меняйте скорость обучения и следите, как прямая приближается к точкам.",
+    ) +
+    '<div class="lab-grid"><section class="panel lab-box"><h2>Модель и наблюдения</h2><p class="hint">X — индекс массы тела. Y — количественный показатель прогрессирования через год.</p><canvas aria-label="Диаграмма наблюдений и обучаемая прямая. Числовые результаты доступны ниже."></canvas><div class="lab-legend"><span><i></i>Обучение</span><span><i></i>Проверка</span><span><i></i>Модель</span></div><p class="lab-output hint" aria-live="polite">Загрузка данных…</p></section><section class="panel controls"><h2>Параметры обучения</h2><label>Скорость обучения<select><option value=".02">0,02 · медленно</option><option value=".12" selected>0,12 · умеренно</option><option value=".7">0,70 · крупный шаг</option></select></label><div class="lesson-nav"><button class="btn" data-steps="1">Один шаг</button><button class="btn secondary" data-steps="10">10 шагов</button></div><div class="lab-metrics" aria-live="polite">' +
+    [
+      ["epoch", "Шаги"],
+      ["slope", "Наклон"],
+      ["rmse", "RMSE train"],
+      ["mae", "MAE проверки"],
+    ]
+      .map(
+        ([k, v]) =>
+          '<div><b data-result="' + k + '">—</b><small>' + v + "</small></div>",
+      )
+      .join("") +
+    '</div><button class="btn secondary" data-steps="0">Сбросить</button></section></div><section class="panel practice"><h2>Что проверить</h2><p>Сначала сделайте один маленький шаг. Затем сбросьте модель и возьмите крупный шаг. Сравните RMSE и знак изменения наклона. Каждое обновление минимизирует MSE на обучающей части; проверочные строки в градиент не входят.</p><p>Модель начинает со среднего ответа. Признак приведён к единичному стандартному отклонению на обучении. Предсказание равно среднему ответу плюс наклон, умноженный на стандартизированный признак. В Python-проекте используются все десять признаков и другое разбиение.</p><a class="textlink" href="#projects">Открыть Python-проекты</a></section>';
+  view.insertAdjacentHTML(
+    "beforeend",
+    `<section class="panel threshold"><div class="overline">Решение по прогнозу</div><h2>Когда предупреждать о долгой поездке?</h2>
+ <p>Для 1 195 поездок NYC Taxi известны прогноз бустинга при посадке и фактическая длительность. Долгой считаем поездку дольше 20 минут. Сдвиньте порог предупреждения и найдите значение, при котором обнаружится хотя бы половина долгих поездок. Сколько будет ложных тревог?</p>
+ <label for="cutoff">Предупреждать при прогнозе от <output for="cutoff">Загрузка…</output></label>
+ <input id="cutoff" type="range" min="5" max="30" value="16" step="1" disabled>
+ <div class="threshold-grid"><table><caption>Результат на валидационной выборке</caption><thead><tr><th scope="col">Решение</th><th scope="col">Долгая</th><th scope="col">До 20 мин</th></tr></thead><tbody><tr><th scope="row">Предупредили</th><td data-metric="tp">—</td><td data-metric="fp">—</td></tr><tr><th scope="row">Пропустили сигнал</th><td data-metric="fn">—</td><td data-metric="tn">—</td></tr></tbody></table>
+ <div class="lab-metrics"><div><b data-metric="precision">—</b><small>Precision · доля верных тревог</small></div><div><b data-metric="recall">—</b><small>Recall · доля найденных долгих поездок</small></div></div></div>
+ <p class="hint">Модель училась на поездках до 20 марта 2019 года. Здесь показаны прогнозы для следующего временного окна. Финальная тестовая выборка остаётся для отдельной оценки.</p><a class="textlink" href="#lesson/6/1">Разобрать метрики решений</a></section>`,
+  );
+  initThreshold(view.querySelector(".threshold"));
+  const root = view.querySelector(".lab-grid");
+  initRegression(root).then((draw) => {
+    if (draw && root.isConnected) observe(root.querySelector("canvas"), draw);
+  });
+}
+function projects() {
+  view.innerHTML =
+    pagehead(
+      "Итоговая практика",
+      "Два проекта полного цикла",
+      "Скачайте исходный код и выполните команды в каталоге проекта. Оба архива содержат инструкции по установке, воспроизводимую оценку и разбор результатов.",
+    ) +
+    '<div class="project-grid">' +
+    projectCard(
+      "flask",
+      "lilac",
+      "Регрессия и модель как API",
+      "442 наблюдения Diabetes, 10 числовых признаков. Сравните медиану, Ridge и градиентный бустинг. Даже более сложная модель может проиграть простой.",
+      [
+        "Разделите данные на train, validation и test (264 / 89 / 89). Выберите модель по MAE на validation.",
+        "Переобучите победителя на train + validation. Тестовый MAE Ridge — 42,86 против 62,74 у медианы.",
+        "Отправьте запрос в FastAPI, затем проверьте сдвиг признаков и ошибку при появлении ответов.",
+      ],
+      "cd lab\npython -m pip install -r requirements.txt\npython train.py\npython -m uvicorn app:app --port 8000",
+      "ml-lab.zip",
+    ) +
+    projectCard(
+      "pulse",
+      "mint",
+      "Прогноз длительности поездки",
+      "6 433 исходные записи NYC Taxi. В момент посадки вам известны час, зона и тип такси. Реальная длительность появится лишь после завершения поездки.",
+      [
+        "Постройте признаки на момент посадки. Уберите поездки, чей ответ ещё не был известен на границе обучения.",
+        "Сравните медиану и бустинг по времени. На 1 225 тестовых поездках MAE — 7,11 против 7,70 минуты.",
+        "Получите прогноз для новой поездки. Сравните дневные и ночные ошибки и решите, когда переобучать модель.",
+      ],
+      "cd ops-lab\npython -m pip install -r requirements.txt\npython taxi.py train\npython taxi.py monitor",
+      "ops-lab.zip",
+    ) +
+    "</div>";
+}
+function projectCard(k, color, title, desc, steps, cmd, url) {
+  return (
+    '<article class="panel project">' +
+    tile(k, color) +
+    "<h2>" +
+    title +
+    "</h2><p>" +
+    desc +
+    "</p><ol>" +
+    steps.map((x) => "<li>" + x + "</li>").join("") +
+    '</ol><pre tabindex="0" aria-label="Команды запуска"><code>' +
+    e(cmd) +
+    '</code></pre><a class="btn" href="./' +
+    url +
+    '" download>' +
+    icon("download") +
+    "Скачать проект</a></article>"
+  );
+}
+function render() {
+  resizeObserver?.disconnect();
+  const token = location.hash.slice(1);
+  const [screen, n, s] = token.split("/");
+  const section = ["modules", "lab", "projects"].includes(screen)
+    ? screen
+    : screen === "lesson" && course[Number(n) - 1]
+      ? "lesson"
+      : "overview";
+  const label = {
+    overview: "Обзор курса",
+    modules: "Учебные модули",
+    lesson: "Учебные модули",
+    lab: "Лаборатория",
+    projects: "Проекты",
+  }[section];
+  document.title = label + " · Gradient";
+  document.querySelector("#location").textContent = label;
+  document.querySelectorAll("[data-nav]").forEach((a) => {
+    if (a.dataset.nav === (section === "lesson" ? "modules" : section))
+      a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  if (section === "lesson") lesson(+n - 1, stages[+s - 1] ? +s - 1 : 0);
+  else
+    ({ overview: home, modules: renderModules, lab: laboratory, projects })[
+      section
+    ]();
+  document
+    .querySelectorAll("[data-icon]")
+    .forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
+  window.scrollTo(0, 0);
+}
+document.querySelector(".skip").addEventListener("click", (event) => {
+  event.preventDefault();
+  document.querySelector("main").focus();
+});
+window.addEventListener("hashchange", () => {
+  render();
+  const heading = view.querySelector("#stage h2") || view.querySelector("h1");
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
+});
+render();

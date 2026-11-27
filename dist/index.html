@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f6f7fa" />
+    <title>Gradient — ML-практикум</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+    <script defer src="./course.js"></script>
+    <script defer src="./challenges.js"></script>
+    <script defer src="./visual.js"></script>
+    <script defer src="./threshold.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">К содержимому</a>
+    <aside class="side">
+      <a class="brand" href="#overview"
+        ><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i></span
+        >Gradient</a
+      >
+      <div class="nav-title">Рабочее пространство</div>
+      <nav aria-label="Навигация по курсу">
+        <a href="#overview" data-nav="overview"
+          ><span data-icon="grid"></span
+          ><span class="nav-long">Обзор курса</span
+          ><span class="nav-short">Обзор</span></a
+        >
+        <a href="#modules" data-nav="modules"
+          ><span data-icon="book"></span
+          ><span class="nav-long">Учебные модули</span
+          ><span class="nav-short">Модули</span></a
+        >
+        <a href="#lab" data-nav="lab"
+          ><span data-icon="flask"></span>Лаборатория</a
+        >
+        <a href="#projects" data-nav="projects"
+          ><span data-icon="box"></span>Проекты</a
+        >
+      </nav>
+      <div class="identity">
+        <b>RF</b
+        ><span><strong>Ринат</strong><small>Backend Engineer</small></span>
+      </div>
+    </aside>
+    <main id="content" tabindex="-1">
+      <header class="top">
+        <span class="crumb"
+          >Мой практикум <i>/</i>
+          <strong id="location">Обзор курса</strong></span
+        ><span class="course-type"
+          ><span data-icon="layers"></span>Machine Learning</span
+        >
+      </header>
+      <p id="save-warning" role="status" hidden>
+        Браузер не смог сохранить прогресс. Скопируйте свои заметки перед
+        закрытием страницы.
+      </p>
+      <div id="view"></div>
+    </main>
+    <template id="hero-template">
+      <section class="hero">
+        <div class="hero-art" aria-hidden="true">
+          <canvas id="terrain"></canvas>
+        </div>
+        <div class="hero-copy">
+          <div class="hero-label"><span></span>Персональная программа</div>
+          <h1>От бэкенда<br />к <em>ML-инженерии</em></h1>
+          <p>
+            Превратите опыт работы с потоками данных и API в навык обучения и
+            запуска моделей.
+          </p>
+          <a class="btn light" id="continue"
+            ><span data-icon="play"></span><span id="continue-label"></span
+          ></a>
+        </div>
+        <div class="terrain-label" aria-hidden="true">
+          <i></i> Ландшафт функции потерь
+        </div>
+      </section>
+    </template>
+    <noscript
+      >Для упражнений и сохранения прогресса в браузере включите
+      JavaScript.</noscript
+    >
+  </body>
+</html>
