@@ -1070,3 +1070,171 @@ label,
 .project pre:focus-visible {
   outline: 3px solid #805bd0;
 }
+[hidden] {
+  display: none !important;
+}
+.bank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+  gap: 18px;
+}
+.graduation,
+.release-notes,
+.digit-practice {
+  margin-top: 22px;
+}
+.graduation .bank-grid {
+  margin-top: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+.exam-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.exam-head p,
+.model-detail p,
+.answer-sheet p,
+.catalog-item p,
+.release-notes li,
+.digit-practice p {
+  line-height: 1.6;
+}
+.exam-head .btn {
+  flex-shrink: 0;
+}
+.bank-topic a {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: baseline;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  line-height: 1.45;
+}
+.bank-topic a small {
+  white-space: nowrap;
+  color: var(--violet);
+}
+.bank-topic a:hover,
+.catalog-item:hover h2 {
+  color: var(--violet);
+}
+.catalog-item h2 {
+  margin: 10px 0;
+}
+.catalog-item small {
+  color: var(--muted);
+}
+.answer-sheet,
+.model-detail {
+  max-width: 900px;
+}
+.answer-sheet textarea {
+  width: 100%;
+  min-height: 115px;
+  display: block;
+  font: inherit;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  margin: 8px 0 16px;
+}
+.answer-sheet fieldset {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.answer-sheet legend {
+  font-weight: 650;
+}
+.model-detail pre {
+  max-width: 100%;
+  overflow: auto;
+  padding: 15px;
+  border-radius: 8px;
+  color: #faf7ff;
+  background: #29273f;
+  font: 0.87rem/1.65 var(--mono);
+}
+.release-notes li {
+  margin: 9px 0;
+}
+.ocr-grid {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.pixel-image {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 144px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background: black;
+}
+.pixel-image i {
+  background: hsl(0 0% var(--level));
+}
+.digit-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+.digit-options button {
+  min-width: 38px;
+  text-align: center;
+}
+@media (max-width: 860px) {
+  .side nav {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 640px) {
+  .exam-head {
+    flex-direction: column;
+    align-items: start;
+  }
+  .ocr-grid {
+    grid-template-columns: 1fr;
+  }
+  .bank-topic a {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .graduation .bank-grid {
+    gap: 12px;
+  }
+}
+
+.exam-form {
+  max-width: 900px;
+}
+.exam-form fieldset {
+  min-width: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0;
+  margin: 0 0 18px;
+}
+.exam-form legend {
+  font-weight: 650;
+  line-height: 1.55;
+}
+.exam-form .checkoption {
+  margin: 6px 0;
+}
+.exam-form #test-score {
+  font-weight: 650;
+  margin: 16px 0;
+}
+.exam-feedback p {
+  line-height: 1.55;
+}

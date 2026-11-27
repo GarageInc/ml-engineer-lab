@@ -155,10 +155,10 @@ function home() {
     document.querySelector("#hero-template").content.cloneNode(true),
   );
   document.querySelector("#continue").href =
-    total() === max ? "#projects" : link(m, s);
+    total() === max ? "#interview" : link(m, s);
   document.querySelector("#continue-label").textContent =
     total() === max
-      ? "Перейти к проектам"
+      ? "Пройти собеседование"
       : total()
         ? "Продолжить обучение"
         : "Начать обучение";
@@ -168,7 +168,7 @@ function home() {
       [
         ["book", "lilac", "8", "учебных модулей"],
         ["flask", "mint", "16", "тренажёров"],
-        ["box", "amber", "2", "проекта на Python"],
+        ["box", "amber", "4", "проекта на Python"],
       ]
         .map(
           ([k, c, n, t]) =>
@@ -189,6 +189,10 @@ function home() {
       '</div></section><aside class="rail">' +
       progress() +
       '<section class="panel profile-card"><div class="overline">Ваша база</div><h2>Из backend в ML</h2><p>В Trady вы индексировали 30 000 токенов в день, в Shogun снижали задержку исполнения. Здесь тот же опыт пригодится для построения признаков, временного разбиения и мониторинга модели.</p><div class="chips"><span>Rust</span><span>TypeScript</span><span>ClickHouse</span></div></section></aside></div>',
+  );
+  view.insertAdjacentHTML(
+    "beforeend",
+    '<section class="panel graduation"><h2>После основных модулей</h2><div class="bank-grid"><a class="textlink" href="#projects">Четыре проекта на реальных данных</a><a class="textlink" href="#interview">Пробное интервью по пяти темам</a><a class="textlink" href="#models">Готовые модели и рецепты запуска</a></div></section>',
   );
   const c = document.querySelector("#terrain");
   observe(c, () => drawTerrain(c));
@@ -515,8 +519,8 @@ function projects() {
   view.innerHTML =
     pagehead(
       "Итоговая практика",
-      "Два проекта полного цикла",
-      "Скачайте исходный код и выполните команды в каталоге проекта. Оба архива содержат инструкции по установке, воспроизводимую оценку и разбор результатов.",
+      "Практические ML-проекты",
+      "Скачайте исходный код и выполните команды в каталоге проекта. В каждом архиве есть инструкции по установке, воспроизводимый эксперимент и вопросы для разбора.",
     ) +
     '<div class="project-grid">' +
     projectCard(
@@ -545,7 +549,35 @@ function projects() {
       "cd ops-lab\npython -m pip install -r requirements.txt\npython taxi.py train\npython taxi.py monitor",
       "ops-lab.zip",
     ) +
-    "</div>";
+    projectCard(
+      "target",
+      "blue",
+      "Распознавание рукописных цифр",
+      "1 797 изображений. Сравните константный классификатор, логистическую регрессию и SVM по macro-F1.",
+      [
+        "Обучите три модели. Зафиксируйте выбранную конфигурацию до теста.",
+        "Изучите матрицу ошибок. На 360 тестовых изображениях SVM ошиблась дважды.",
+        "Проверьте свою цифру и сдвиньте рисунок на пиксель. Объясните, какие данные нужны перед запуском на сканах форм.",
+      ],
+      "cd digits-lab\npython -m pip install -r requirements.txt\npython digits.py train\npython digits.py predict two.txt --shift-right 1",
+      "digits-lab.zip",
+    ) +
+    projectCard(
+      "layers",
+      "amber",
+      "Рекомендательная система MovieLens",
+      "100 000 реальных оценок фильмов от 943 пользователей. Соберите выдачу top-10 из истории, известной на момент запроса.",
+      [
+        "Сравните популярность с рекомендациями по сходству фильмов. Для нового пользователя предусмотрите запасной вариант.",
+        "На тесте NDCG@10 выросла с 0,26673 до 0,27030, а Recall@10 снизилась с 0,08501 до 0,07475. Решите, что это означает для главной страницы.",
+        "Разделите новых и вернувшихся пользователей. Подготовьте дизайн онлайн-эксперимента до релиза.",
+      ],
+      "cd ranking-lab\npython -m pip install -r requirements.txt\npython rank.py --k 10",
+      "ranking-lab.zip",
+    ) +
+    "</div>" +
+    '<section class="panel digit-practice"><div class="overline">Практика разбора ошибок</div><h2>Что видит OCR-модель?</h2><p>Угадайте цифру по изображению 8 × 8. Здесь десять верных прогнозов и обе ошибки из теста. Карточки подобраны для разбора, поэтому точность модели оценивайте по полному тесту.</p><div class="ocr-grid"><div class="pixel-image" role="img" aria-label="Рукописная цифра размером восемь на восемь пикселей"></div><div><strong class="case-id"></strong><div class="digit-options"></div><p role="status">Загрузка примеров…</p><button hidden class="btn secondary digit-next">Следующая цифра</button></div></div></section>';
+  digitPractice(view.querySelector(".digit-practice"));
 }
 function projectCard(k, color, title, desc, steps, cmd, url) {
   return (
@@ -570,7 +602,13 @@ function render() {
   resizeObserver?.disconnect();
   const token = location.hash.slice(1);
   const [screen, n, s] = token.split("/");
-  const section = ["modules", "lab", "projects"].includes(screen)
+  const section = [
+    "modules",
+    "lab",
+    "projects",
+    "interview",
+    "models",
+  ].includes(screen)
     ? screen
     : screen === "lesson" && course[Number(n) - 1]
       ? "lesson"
@@ -581,6 +619,8 @@ function render() {
     lesson: "Учебные модули",
     lab: "Лаборатория",
     projects: "Проекты",
+    interview: "Собеседование",
+    models: "Каталог моделей",
   }[section];
   document.title = label + " · Gradient";
   document.querySelector("#location").textContent = label;
@@ -590,6 +630,8 @@ function render() {
     else a.removeAttribute("aria-current");
   });
   if (section === "lesson") lesson(+n - 1, stages[+s - 1] ? +s - 1 : 0);
+  else if (section === "interview") interview(n);
+  else if (section === "models") production(n);
   else
     ({ overview: home, modules: renderModules, lab: laboratory, projects })[
       section
