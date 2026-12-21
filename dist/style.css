@@ -142,33 +142,6 @@ textarea:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.identity {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 17px 5px 0;
-  border-top: 1px solid var(--line);
-}
-.identity > b {
-  background: #ebe7fc;
-  color: #6544bb;
-  padding: 10px;
-  border-radius: 50%;
-  font-size: 0.83rem;
-}
-.identity strong,
-.identity small {
-  display: block;
-}
-.identity strong {
-  font-size: 0.92rem;
-}
-.identity small {
-  color: var(--muted);
-  font-size: 0.77rem;
-  margin-top: 3px;
-}
 main {
   margin-left: 222px;
   padding: 0 clamp(22px, 3.5vw, 62px) 64px;
@@ -770,7 +743,6 @@ label,
     width: 27px;
     height: 28px;
   }
-  .identity,
   .nav-title {
     display: none;
   }
