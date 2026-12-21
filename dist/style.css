@@ -542,6 +542,52 @@ main {
   display: inline-block;
   margin-top: 12px;
 }
+.term-list {
+  display: grid;
+  gap: 0;
+  margin: 0 0 8px;
+}
+.term-list div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.term-list dt {
+  font-weight: 650;
+}
+.term-list dd {
+  margin: 0;
+  color: var(--muted);
+}
+.table-scroll {
+  overflow-x: auto;
+  margin: 0 0 16px;
+}
+.lesson-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.lesson-table caption {
+  caption-side: top;
+  text-align: left;
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding-bottom: 6px;
+}
+.lesson-table th,
+.lesson-table td {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+}
+abbr.term {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
 .practice,
 .quiz {
   margin-top: 18px;
@@ -1062,8 +1108,65 @@ label,
   .hero h1 {
     font-size: clamp(31px, 10.4vw, 42px);
   }
+  .term-list div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
 }
 
+.glossary-search {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 18px;
+  font-weight: 650;
+}
+.glossary-search input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font: inherit;
+  background: #fff;
+}
+.glossary-group {
+  margin-bottom: 16px;
+}
+.glossary-group h2 {
+  margin-top: 0;
+}
+.glossary-term + .glossary-term {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+.glossary-term h3 {
+  margin: 0 0 4px;
+}
+.glossary-also {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.glossary-term p {
+  margin: 0 0 8px;
+}
+.glossary-example {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f4f1fb;
+}
+.panel h3 {
+  margin: 16px 0 6px;
+  font-size: 1.02rem;
+}
+.panel ul {
+  margin: 0 0 12px;
+  padding-left: 1.2rem;
+}
+.panel li + li {
+  margin-top: 6px;
+}
 .step-tabs a:hover {
   border-color: #9479c7;
 }
