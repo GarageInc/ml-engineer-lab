@@ -117,6 +117,7 @@ if (locale) {
   translateTree(glossary);
   translateTree(tradingGuide);
   translateTree(tuneGuide);
+  translateTree(kaggleGuide);
   translateTree(workshops);
   translateTree(interviewBank);
   translateTree(modelLibrary);

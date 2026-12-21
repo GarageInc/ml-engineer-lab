@@ -146,14 +146,14 @@ function russianStem(word) {
 function termPattern(word) {
   const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   if (/^[\x00-\x7F]+$/.test(word))
-    return new RegExp("(?<![A-Za-z0-9])" + escaped + "(?![A-Za-z0-9])", "i");
+    return new RegExp("(?<![A-Za-z0-9_.])" + escaped + "(?![A-Za-z0-9_.])", "i");
   if (/[\u4e00-\u9fff]/.test(word)) return new RegExp(escaped);
   const parts = word.split(/\s+/).map((part, index, all) => {
     const piece = index === all.length - 1 ? russianStem(part) : part;
     return piece.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   });
   parts[parts.length - 1] += "[\\p{L}]*";
-  return new RegExp(parts.join("\\s+"), "iu");
+  return new RegExp("(?<![\\p{L}])" + parts.join("\\s+"), "iu");
 }
 function termCatalog() {
   const entries = [];
@@ -474,7 +474,7 @@ function home() {
       [
         ["book", "lilac", String(course.length), t("учебных модулей")],
         ["flask", "mint", String(trainerCount), t("тренажёров")],
-        ["box", "amber", "3", t("проекта до конца модулей")],
+        ["box", "amber", "4", t("проекта до конца модулей")],
       ]
         .map(
           ([k, c, n, t]) =>
@@ -494,12 +494,12 @@ function home() {
         .join("") +
       '</div></section><aside class="rail">' +
       progress() +
-      t('<section class="panel profile-card"><div class="overline">Ваша база</div><h2>Из backend в ML</h2><p>В Trady вы индексировали 65 000 активно торгующих кошельков и считали им PnL. В Trady и Shogun исполнение сделки сократили с 1,5 с до 100-200 мс. Здесь тот же опыт пригодится для признаков на момент решения, временного разбиения и мониторинга модели.</p><p><a class="textlink" href="#trading">Что ещё нужно в торговых системах</a></p><p><a class="textlink" href="#tune">Сравнить дообучение и другие способы</a></p><div class="chips"><span>Rust</span><span>TypeScript</span><span>ClickHouse</span></div></section></aside></div>'),
+      t('<section class="panel profile-card"><div class="overline">Ваша база</div><h2>Из backend в ML</h2><p>В Trady вы индексировали 65 000 активно торгующих кошельков и считали им PnL. В Trady и Shogun исполнение сделки сократили с 1,5 с до 100-200 мс. Здесь тот же опыт пригодится для признаков на момент решения, временного разбиения и мониторинга модели.</p><p><a class="textlink" href="#trading">Что ещё нужно в торговых системах</a></p><p><a class="textlink" href="#tune">Сравнить дообучение и другие способы</a></p><p><a class="textlink" href="#kaggle">Подготовиться к Kaggle</a></p><div class="chips"><span>Rust</span><span>TypeScript</span><span>ClickHouse</span></div></section></aside></div>'),
   );
   view.insertAdjacentHTML(
     "beforeend",
     (coreDone()
-      ? t('<section class="panel graduation"><h2>После основных модулей</h2><div class="bank-grid"><a class="textlink" href="#projects">Пять проектов на реальных данных</a><a class="textlink" href="#interview">Пробное интервью по пяти темам</a><a class="textlink" href="#models">Готовые модели и рецепты запуска</a></div></section>')
+      ? t('<section class="panel graduation"><h2>После основных модулей</h2><div class="bank-grid"><a class="textlink" href="#projects">Шесть проектов на реальных данных</a><a class="textlink" href="#interview">Пробное интервью по пяти темам</a><a class="textlink" href="#models">Готовые модели и рецепты запуска</a></div></section>')
       : t('<section class="panel"><h2>Пока закрыто</h2><p>Собеседование, каталог моделей, распознавание цифр и рекомендации откроются после всех модулей. Сегодняшний шаг — кнопка вверху.</p></section>')),
   );
   const c = document.querySelector("#terrain");
@@ -677,6 +677,114 @@ function renderTune() {
     "</section>";
   const host = document.querySelector("#tune-practice");
   tuneGuide.practice.forEach((item, index) => {
+    const box = document.createElement("div");
+    box.className = "quiz";
+    box.innerHTML =
+      "<h3>" +
+      e(item.prompt) +
+      '</h3><div class="answers">' +
+      item.options
+        .map(
+          (option, optionIndex) =>
+            '<button type="button" class="answer" data-answer="' +
+            optionIndex +
+            '">' +
+            e(option) +
+            "</button>",
+        )
+        .join("") +
+      '</div><div class="feedback" hidden></div>';
+    const reply = box.querySelector(".feedback");
+    box.querySelectorAll(".answer").forEach((button) => {
+      button.onclick = () => {
+        const chosen = Number(button.dataset.answer);
+        box.querySelectorAll(".answer").forEach((other) => {
+          other.setAttribute("aria-pressed", Number(other.dataset.answer) === chosen);
+        });
+        reply.hidden = false;
+        reply.textContent =
+          (chosen === item.correct ? t("Верно. ") : t("Попробуйте ещё раз. ")) + item.explanation;
+      };
+    });
+    box.dataset.step = String(index + 1);
+    host.append(box);
+  });
+}
+function renderKaggle() {
+  const list = (items) =>
+    "<ul>" + items.map((item) => "<li>" + e(item) + "</li>").join("") + "</ul>";
+  const cards = (items) =>
+    items
+      .map((item) => "<h3>" + e(item.title) + "</h3><p>" + e(item.body) + "</p>")
+      .join("");
+  view.innerHTML =
+    pagehead(
+      t("Площадка и сдача работы"),
+      t("Kaggle"),
+      t("Разберите, как устроены соревнование, блокнот и файл ответа. Сначала локальная репетиция, потом настоящее Getting Started."),
+    ) +
+    t('<section class="panel"><h2>Что есть на Kaggle</h2><p>') +
+    e(kaggleGuide.intro) +
+    "</p>" +
+    cards(kaggleGuide.platform) +
+    t('<p><a class="textlink" href="https://www.kaggle.com/docs/competitions" target="_blank" rel="noopener noreferrer">Документация соревнований</a></p></section>') +
+    t('<section class="panel"><h2>Файлы соревнования</h2>') +
+    list(kaggleGuide.files) +
+    "</section>" +
+    t('<section class="panel"><h2>Два способа сдачи</h2>') +
+    cards(kaggleGuide.competitions) +
+    "</section>" +
+    t('<section class="panel"><h2>Публичная и закрытая таблица</h2>') +
+    list(kaggleGuide.board) +
+    "</section>" +
+    t('<section class="panel"><h2>Блокнот, данные и GPU</h2>') +
+    list(kaggleGuide.notebook) +
+    t('<p><a class="textlink" href="https://www.kaggle.com/docs/notebooks" target="_blank" rel="noopener noreferrer">Документация блокнотов</a></p></section>') +
+    t('<section class="panel"><h2>Командная строка и токен</h2>') +
+    list(kaggleGuide.cli) +
+    t('<p><a class="textlink" href="https://www.kaggle.com/docs/api" target="_blank" rel="noopener noreferrer">Документация API</a></p></section>') +
+    t('<section class="panel"><h2>Что из курса уже нужно на Kaggle</h2>') +
+    list(kaggleGuide.course) +
+    "</section>" +
+    t('<section class="panel"><h2>Измеренная репетиция</h2>') +
+    list(kaggleGuide.measured) +
+    t('<p><a class="textlink" href="#projects">Скачать репетицию и повторить запуск</a></p></section>') +
+    t('<section class="panel"><h2>Соберите короткий файл ответа</h2><p>Четыре настоящих SMS из учебного теста. Метки здесь открыты, потому что это проверка формата, а не соревнование.</p><div class="kaggle-drill" id="kaggle-drill"></div><button class="btn" type="button" id="kaggle-check">Проверить файл</button><p class="feedback" id="kaggle-feedback" hidden></p></section>') +
+    t('<section class="panel"><h2>Проверьте себя</h2><div id="kaggle-practice"></div></section>') +
+    t('<section class="panel"><h2>Первые шаги на самой площадке</h2>') +
+    list(kaggleGuide.next) +
+    t('<p><a class="textlink" href="https://www.kaggle.com/competitions/titanic" target="_blank" rel="noopener noreferrer">Titanic</a> · <a class="textlink" href="https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques" target="_blank" rel="noopener noreferrer">House Prices</a> · <a class="textlink" href="https://www.kaggle.com/competitions/digit-recognizer" target="_blank" rel="noopener noreferrer">Digit Recognizer</a></p>') +
+    t("<h2>Чего этот раздел не делает</h2>") +
+    list(kaggleGuide.limits) +
+    "</section>";
+  const drill = document.querySelector("#kaggle-drill");
+  kaggleGuide.drill.forEach((row) => {
+    const label = document.createElement("label");
+    label.innerHTML =
+      "<span><b>Id " +
+      e(row.id) +
+      ".</b> " +
+      e(row.text) +
+      '</span><select data-id="' +
+      e(row.id) +
+      '"><option value="ham">ham</option><option value="spam">spam</option></select>';
+    drill.append(label);
+  });
+  document.querySelector("#kaggle-check").onclick = () => {
+    const chosen = [...drill.querySelectorAll("select")];
+    const hits = chosen.filter((select) => {
+      const row = kaggleGuide.drill.find((item) => item.id === select.dataset.id);
+      return row && select.value === row.label;
+    }).length;
+    const feedback = document.querySelector("#kaggle-feedback");
+    feedback.hidden = false;
+    feedback.textContent =
+      t("Файл принят: 4 строки, колонки Id и label, значения ham или spam. Верных меток ") +
+      hits +
+      t(" из 4. На Kaggle после проверки формата платформа считает метрику соревнования, а не ваше ощущение.");
+  };
+  const host = document.querySelector("#kaggle-practice");
+  kaggleGuide.practice.forEach((item, index) => {
     const box = document.createElement("div");
     box.className = "quiz";
     box.innerHTML =
@@ -1079,7 +1187,7 @@ function projects() {
       t("Практические ML-проекты"),
       later
         ? t("Скачайте исходный код и выполните команды в каталоге проекта. В каждом архиве есть инструкции по установке, воспроизводимый эксперимент и вопросы для разбора.")
-        : t("Сейчас открыты три проекта: таблица, прогноз поездки и сравнение способов подстроить текстовую модель. Распознавание цифр и рекомендации откроются после всех модулей."),
+        : t("Сейчас открыты четыре проекта: таблица, прогноз поездки, сравнение способов подстроить текстовую модель и репетиция сдачи на Kaggle. Распознавание цифр и рекомендации откроются после всех модулей."),
     ) +
     '<div class="project-grid">' +
     projectCard(
@@ -1120,6 +1228,19 @@ function projects() {
       ],
       "cd tune-lab\npython -m pip install -r requirements.txt\npython tune.py",
       "tune-lab.zip",
+    ) +
+    projectCard(
+      "target",
+      "blue",
+      t("Репетиция сдачи на Kaggle"),
+      t("Те же 5 574 SMS, разложенные как соревнование: train с меткой, test без метки и sample_submission. Это локальная репетиция, не таблица Kaggle."),
+      [
+        t("Сравните постоянный ответ и TF-IDF по F1 спама на проверке из train. Победителя запишите в submission.csv."),
+        t("На проверке TF-IDF получил F1 0,8350. Публичный F1 baseline равен 0,8872, закрытый 0,9051."),
+        t("Сломайте файл ответа и убедитесь, что проверка формата отказывается его считать."),
+      ],
+      "cd kaggle-lab\npython -m pip install -r requirements.txt\npython baseline.py\npython score.py",
+      "kaggle-lab.zip",
     ) +
     (later
       ? projectCard(
@@ -1187,6 +1308,7 @@ function render() {
     "glossary",
     "trading",
     "tune",
+    "kaggle",
     "lab",
     "projects",
     "interview",
@@ -1203,6 +1325,7 @@ function render() {
     glossary: t("Словарь"),
     trading: t("Торговые системы"),
     tune: t("Дообучение"),
+    kaggle: t("Kaggle"),
     lab: t("Лаборатория"),
     projects: t("Проекты"),
     interview: t("Собеседование"),
@@ -1233,6 +1356,7 @@ function render() {
       glossary: renderGlossary,
       trading: renderTrading,
       tune: renderTune,
+      kaggle: renderKaggle,
       lab: laboratory,
       projects,
     })[section]();
