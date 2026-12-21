@@ -66,6 +66,18 @@ const termHints = [
     "Простая догадка для сравнения. Обычно это середина ответов на обучении.",
   ],
   [
+    "Признак",
+    "Число, которое уже известно в момент прогноза.",
+  ],
+  [
+    "Train",
+    "Строки, на которых правило подбирают.",
+  ],
+  [
+    "Test",
+    "Строки, которые смотрят один раз, когда правило уже выбрано.",
+  ],
+  [
     "Pipeline",
     "Преобразование признаков и модель обучаются вместе и только на разрешённых строках.",
   ],
@@ -94,18 +106,19 @@ const termHints = [
 function hintText(raw, seen) {
   let html = e(raw);
   for (const [word, tip] of termHints) {
-    if (seen.has(word)) continue;
+    const key = word.toLowerCase();
+    if (seen.has(key)) continue;
     const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const latin = /^[\x00-\x7F]+$/.test(word);
     const re = latin
-      ? new RegExp("(?<![A-Za-z])" + escaped + "(?![A-Za-z])")
-      : new RegExp(escaped);
+      ? new RegExp("(?<![A-Za-z])" + escaped + "(?![A-Za-z])", "i")
+      : new RegExp(escaped + "[А-Яа-яЁё]*", "i");
     const found = html.match(re);
     if (!found) continue;
-    seen.add(word);
+    seen.add(key);
     html =
       html.slice(0, found.index) +
-      '<abbr class="term" title="' +
+      '<abbr class="term" tabindex="0" data-tip="' +
       e(tip) +
       '">' +
       found[0] +
@@ -113,6 +126,43 @@ function hintText(raw, seen) {
       html.slice(found.index + found[0].length);
   }
   return html;
+}
+function bindTerms(root) {
+  let tip = document.querySelector("#term-tip");
+  if (!tip) {
+    tip = document.createElement("div");
+    tip.id = "term-tip";
+    tip.hidden = true;
+    tip.setAttribute("role", "tooltip");
+    document.body.append(tip);
+  }
+  const hide = () => {
+    tip.hidden = true;
+  };
+  const show = (el) => {
+    tip.textContent = el.dataset.tip || "";
+    tip.hidden = false;
+    const box = el.getBoundingClientRect();
+    const pad = 8;
+    tip.style.left = "0px";
+    tip.style.top = "0px";
+    let left = box.left;
+    let top = box.bottom + 6;
+    if (left + tip.offsetWidth > innerWidth - pad)
+      left = innerWidth - tip.offsetWidth - pad;
+    if (left < pad) left = pad;
+    if (top + tip.offsetHeight > innerHeight - pad)
+      top = box.top - tip.offsetHeight - 6;
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+  };
+  root.querySelectorAll("abbr.term").forEach((el) => {
+    el.addEventListener("mouseenter", () => show(el));
+    el.addEventListener("mouseleave", hide);
+    el.addEventListener("focus", () => show(el));
+    el.addEventListener("blur", hide);
+    el.addEventListener("click", () => show(el));
+  });
 }
 function renderTable(table) {
   return (
@@ -414,6 +464,30 @@ function renderTrading() {
       )
       .join("") +
     "</section>" +
+    '<section class="panel"><h2>Как дообучить модель с Hugging Face</h2><p>' +
+    e(tradingGuide.tune.intro) +
+    "</p><p>" +
+    e(tradingGuide.tune.data) +
+    "</p>" +
+    tradingGuide.tune.variants
+      .map(
+        (item) =>
+          "<h3>" +
+          e(item.title) +
+          "</h3><p>" +
+          e(item.how) +
+          "</p><p><b>Что можно получить.</b> " +
+          e(item.get) +
+          "</p><p><b>Цена способа.</b> " +
+          e(item.cost) +
+          "</p>",
+      )
+      .join("") +
+    "<h3>Что из этого можно получить на торговых данных</h3>" +
+    list(tradingGuide.tune.outcomes) +
+    "<h3>Чего дообучение само не даёт</h3>" +
+    list(tradingGuide.tune.limits) +
+    "</section>" +
     '<section class="panel"><h2>С чего начать с текущей базой</h2>' +
     list(tradingGuide.next) +
     "<h2>Чего не обещать</h2>" +
@@ -559,6 +633,7 @@ function lesson(m, s) {
       '" target="_blank" rel="noopener">' +
       e(c.resource.label) +
       "</a>";
+    bindTerms(box);
   }
   if (s === 1 || s === 2)
     workshop(box, workshops[m][s - 1], complete, done(m, s));
@@ -641,15 +716,18 @@ function lesson(m, s) {
   nav();
 }
 function workshop(box, x, complete, wasDone) {
+  const seen = new Set();
   box.innerHTML =
     "<h2>" +
-    e(x.prompt) +
+    hintText(x.prompt, seen) +
     "</h2>" +
     (x.data.length
-      ? '<div class="exercise-data">' + x.data.map(e).join("<br>") + "</div>"
+      ? '<div class="exercise-data">' +
+        x.data.map((line) => hintText(line, seen)).join("<br>") +
+        "</div>"
       : "") +
     '<div class="answers" id="inputs"></div><button class="btn secondary" id="submit">Проверить ответ</button><details><summary>Подсказка</summary><p>' +
-    e(x.hint) +
+    hintText(x.hint, seen) +
     '</p></details><div aria-live="polite" id="reply"></div>';
   const area = box.querySelector("#inputs"),
     reply = box.querySelector("#reply");
@@ -664,7 +742,7 @@ function workshop(box, x, complete, wasDone) {
           '<label class="checkoption"><input type="checkbox" name="answers" value="' +
           i +
           '">' +
-          e(o) +
+          hintText(o, seen) +
           "</label>",
       )
       .join("");
@@ -677,7 +755,7 @@ function workshop(box, x, complete, wasDone) {
           .map(
             (k, i) =>
               '<li><div class="orderline"><span>' +
-              e(x.options[k]) +
+              hintText(x.options[k], seen) +
               '</span><button class="move" data-at="' +
               i +
               '" data-d="-1" ' +
@@ -708,6 +786,7 @@ function workshop(box, x, complete, wasDone) {
             moved?.focus();
           }),
       );
+      bindTerms(area);
     };
     paint();
   }
@@ -738,6 +817,7 @@ function workshop(box, x, complete, wasDone) {
       : "Пока не сходится. " + x.hint;
     if (ok) complete();
   };
+  bindTerms(box);
 }
 function laboratory() {
   view.innerHTML =

@@ -561,6 +561,22 @@ abbr.term {
   text-underline-offset: 3px;
   cursor: help;
 }
+#term-tip {
+  position: fixed;
+  z-index: 30;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #202139;
+  color: #fff;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgb(32 33 57 / 18%);
+  pointer-events: none;
+}
+#term-tip[hidden] {
+  display: none;
+}
 .practice,
 .quiz {
   margin-top: 18px;
