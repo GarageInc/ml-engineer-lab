@@ -26,12 +26,12 @@ async function initThreshold(panel) {
         fields[name].textContent = value;
       fields.precision.textContent = percent(cells.tp, cells.tp + cells.fp);
       fields.recall.textContent = percent(cells.tp, cells.tp + cells.fn);
-      status.textContent = cutoff + " мин";
+      status.textContent = cutoff + t(" мин");
     }
     slider.disabled = false;
     slider.oninput = update;
     update();
   } catch {
-    status.textContent = "Не удалось загрузить данные. Обновите страницу.";
+    status.textContent = t("Не удалось загрузить данные. Обновите страницу.");
   }
 }

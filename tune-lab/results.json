@@ -1,0 +1,159 @@
+{
+  "dataset": "SMS Spam Collection v.1",
+  "rows": 5574,
+  "spam": 747,
+  "split": {
+    "train": 3901,
+    "val": 836,
+    "test": 837,
+    "seed": 42
+  },
+  "few_shot_labels": 32,
+  "positive_class": "spam",
+  "results": [
+    {
+      "method": "majority",
+      "val": {
+        "accuracy": 0.866,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "test": {
+        "accuracy": 0.8662,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "note": "Always predict the more common train label."
+    },
+    {
+      "method": "tfidf",
+      "val": {
+        "accuracy": 0.9701,
+        "precision": 1.0,
+        "recall": 0.7768,
+        "f1": 0.8744
+      },
+      "test": {
+        "accuracy": 0.9773,
+        "precision": 1.0,
+        "recall": 0.8304,
+        "f1": 0.9073
+      },
+      "note": "Bag of words, no pretrained language model."
+    },
+    {
+      "method": "zero_shot",
+      "val": {
+        "accuracy": 0.695,
+        "precision": 0.2196,
+        "recall": 0.5,
+        "f1": 0.3052
+      },
+      "test": {
+        "accuracy": 0.7085,
+        "precision": 0.2442,
+        "recall": 0.5625,
+        "f1": 0.3405
+      },
+      "note": "Compare each message with two class descriptions. No labeled training."
+    },
+    {
+      "method": "retrieval",
+      "val": {
+        "accuracy": 0.9785,
+        "precision": 0.879,
+        "recall": 0.9732,
+        "f1": 0.9237
+      },
+      "test": {
+        "accuracy": 0.9749,
+        "precision": 0.864,
+        "recall": 0.9643,
+        "f1": 0.9114
+      },
+      "note": "Five nearest labeled train messages. The encoder is not updated."
+    },
+    {
+      "method": "frozen_head",
+      "val": {
+        "accuracy": 0.9833,
+        "precision": 0.9623,
+        "recall": 0.9107,
+        "f1": 0.9358
+      },
+      "test": {
+        "accuracy": 0.9785,
+        "precision": 0.9519,
+        "recall": 0.8839,
+        "f1": 0.9167
+      },
+      "note": "MiniLM stays frozen. Only the logistic head is trained."
+    },
+    {
+      "method": "few_shot_head",
+      "val": {
+        "accuracy": 0.8541,
+        "precision": 0.4773,
+        "recall": 0.9375,
+        "f1": 0.6325
+      },
+      "test": {
+        "accuracy": 0.8769,
+        "precision": 0.5217,
+        "recall": 0.9643,
+        "f1": 0.6771
+      },
+      "note": "Same frozen head, but only 32 labeled train messages."
+    },
+    {
+      "method": "full_finetune",
+      "val": {
+        "accuracy": 0.9892,
+        "precision": 0.9725,
+        "recall": 0.9464,
+        "f1": 0.9593
+      },
+      "test": {
+        "accuracy": 0.994,
+        "precision": 0.9652,
+        "recall": 0.9911,
+        "f1": 0.978
+      },
+      "note": "Update every weight of bert-tiny on the labeled train messages."
+    },
+    {
+      "method": "lora",
+      "val": {
+        "accuracy": 0.9773,
+        "precision": 0.9115,
+        "recall": 0.9196,
+        "f1": 0.9156
+      },
+      "test": {
+        "accuracy": 0.9833,
+        "precision": 0.9298,
+        "recall": 0.9464,
+        "f1": 0.9381
+      },
+      "note": "Train adapters only. Trainable weights: 8450 of 4394628."
+    },
+    {
+      "method": "continue_then_finetune",
+      "val": {
+        "accuracy": 0.9904,
+        "precision": 0.9727,
+        "recall": 0.9554,
+        "f1": 0.964
+      },
+      "test": {
+        "accuracy": 0.9928,
+        "precision": 0.9732,
+        "recall": 0.9732,
+        "f1": 0.9732
+      },
+      "note": "One masked-language pass on unlabeled train texts, then full fine-tuning."
+    }
+  ]
+}

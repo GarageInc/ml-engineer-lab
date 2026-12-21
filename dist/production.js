@@ -1,9 +1,9 @@
 function production(modelId) {
   const selected = modelLibrary.find((model) => model.id === modelId);
   view.innerHTML = pagehead(
-    "Инженерная практика",
-    "Модели для продакшена",
-    "Все пять примеров запущены на CPU в Python 3.11. Для каждого создайте отдельное окружение, получите указанные веса и сравните результат с приведённым выводом. Затем измерьте качество и задержку на своих данных.",
+    t("Инженерная практика"),
+    t("Модели для продакшена"),
+    t("Все пять примеров запущены на CPU в Python 3.11. Для каждого создайте отдельное окружение, получите указанные веса и сравните результат с приведённым выводом. Затем измерьте качество и задержку на своих данных."),
   );
   if (selected) {
     const m = selected;
@@ -11,25 +11,25 @@ function production(modelId) {
       "beforeend",
       '<article class="panel model-detail"><div class="sectionhead"><span class="overline">' +
         e(m.task) +
-        '</span><a class="textlink" href="#models">Весь каталог</a></div><h2>' +
+        t('</span><a class="textlink" href="#models">Весь каталог</a></div><h2>') +
         e(m.name) +
         "</h2><p>" +
         e(m.use) +
-        "</p><p><strong>Источник и лицензия</strong><br>" +
+        t("</p><p><strong>Источник и лицензия</strong><br>") +
         e(m.source) +
         " · " +
         e(m.license) +
         '<br><a class="textlink" target="_blank" rel="noopener" href="' +
         e(m.url) +
-        '">Открыть первоисточник</a></p><h3>Установка</h3><pre tabindex="0"><code>' +
+        t('">Открыть первоисточник</a></p><h3>Установка</h3><pre tabindex="0"><code>') +
         e(m.install) +
-        '</code></pre><h3>Первый прогноз</h3><pre tabindex="0"><code>' +
+        t('</code></pre><h3>Первый прогноз</h3><pre tabindex="0"><code>') +
         e(m.code) +
-        "</code></pre><h3>Границы применения</h3><p>" +
+        t("</code></pre><h3>Границы применения</h3><p>") +
         e(m.limits) +
-        "</p><h3>Приёмка на ваших данных</h3><p>" +
+        t("</p><h3>Приёмка на ваших данных</h3><p>") +
         e(m.gate) +
-        '</p><a class="btn secondary" href="#interview">Отработать объяснение на интервью</a></article>',
+        t('</p><a class="btn secondary" href="#interview">Отработать объяснение на интервью</a></article>'),
     );
     return;
   }
@@ -54,7 +54,7 @@ function production(modelId) {
             "</small></a>",
         )
         .join("") +
-      '</div><section class="panel release-notes"><h2>Путь модели до первого релиза</h2><ol><li>Сохраните версию весов, токенизатора и зависимостей. Соберите образ и прогрейте модель до первого запроса.</li><li>Зафиксируйте текущий baseline, представительную выборку и критерии приёмки. Сравните ошибки по языкам, размерам входа и редким случаям.</li><li>Измерьте p95 и расход памяти на целевом оборудовании под ожидаемой нагрузкой. Проверьте тайм-аут и поведение сервиса при недоступности модели.</li><li>Подайте копию рабочего трафика на новую версию. После проверки включайте её для части запросов, следите за сигналами качества и сохраняйте возможность возврата к прежней версии.</li></ol></section>',
+      t('</div><section class="panel release-notes"><h2>Путь модели до первого релиза</h2><ol><li>Сохраните версию весов, токенизатора и зависимостей. Соберите образ и прогрейте модель до первого запроса.</li><li>Зафиксируйте текущий baseline, представительную выборку и критерии приёмки. Сравните ошибки по языкам, размерам входа и редким случаям.</li><li>Измерьте p95 и расход памяти на целевом оборудовании под ожидаемой нагрузкой. Проверьте тайм-аут и поведение сервиса при недоступности модели.</li><li>Подайте копию рабочего трафика на новую версию. После проверки включайте её для части запросов, следите за сигналами качества и сохраняйте возможность возврата к прежней версии.</li></ol></section>'),
   );
 }
 
@@ -80,11 +80,11 @@ async function digitPractice(panel) {
         )
         .join("");
       panel.querySelector(".case-id").textContent =
-        "Карточка " +
+        t("Карточка ") +
         (step + 1) +
-        " из " +
+        t(" из ") +
         deck.length +
-        " · строка " +
+        t(" · строка ") +
         c.index;
       const choices = panel.querySelector(".digit-options");
       choices.innerHTML = Array.from(
@@ -92,21 +92,21 @@ async function digitPractice(panel) {
         (_, i) => '<button class="answer" type="button">' + i + "</button>",
       ).join("");
       panel.querySelector(".digit-next").hidden = true;
-      feedback.textContent = "Назовите цифру, затем сравните три ответа.";
+      feedback.textContent = t("Назовите цифру, затем сравните три ответа.");
       choices.querySelectorAll("button").forEach(
         (b) =>
           (b.onclick = () => {
             feedback.textContent =
-              "Ваш ответ " +
+              t("Ваш ответ ") +
               b.textContent +
-              " · Метка " +
+              t(" · Метка ") +
               c.actual +
-              " · Прогноз SVM " +
+              t(" · Прогноз SVM ") +
               c.predicted +
               ". " +
               (c.actual === c.predicted
-                ? "Модель распознала цифру верно."
-                : "Это реальная ошибка на отложенном тесте. Какие штрихи могли привести к такому ответу?");
+                ? t("Модель распознала цифру верно.")
+                : t("Это реальная ошибка на отложенном тесте. Какие штрихи могли привести к такому ответу?"));
             choices
               .querySelectorAll("button")
               .forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
@@ -122,6 +122,6 @@ async function digitPractice(panel) {
     display();
   } catch {
     feedback.textContent =
-      "Не удалось загрузить изображения. Обновите страницу.";
+      t("Не удалось загрузить изображения. Обновите страницу.");
   }
 }

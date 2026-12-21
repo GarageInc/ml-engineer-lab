@@ -35,74 +35,150 @@ const e = (s) =>
 const termHints = [
   [
     "learning rate",
-    "Доля поправки, которую добавляют к текущему прогнозу. Меньше число — осторожнее шаг.",
+    t("Доля поправки, которую добавляют к текущему прогнозу. Меньше число — осторожнее шаг."),
   ],
   [
     "learning_rate",
-    "Доля поправки, которую добавляют к текущему прогнозу. Меньше число — осторожнее шаг.",
+    t("Доля поправки, которую добавляют к текущему прогнозу. Меньше число — осторожнее шаг."),
   ],
   [
     "StandardScaler",
-    "Запоминает среднее и разброс признаков на обучении и так же сдвигает новые строки.",
+    t("Запоминает среднее и разброс признаков на обучении и так же сдвигает новые строки."),
   ],
   [
     "DummyRegressor",
-    "Модель-константа. Со стратегией median всегда возвращает середину обучающих ответов.",
+    t("Модель-константа. Со стратегией median всегда возвращает середину обучающих ответов."),
   ],
   [
     "HistGradientBoostingRegressor",
-    "Несколько деревьев подряд: каждое следующее поправляет ошибку предыдущих.",
+    t("Несколько деревьев подряд: каждое следующее поправляет ошибку предыдущих."),
   ],
   [
     "MAE",
-    "Средняя абсолютная ошибка: сумма промахов без знака, делённая на число строк.",
+    t("Средняя абсолютная ошибка: сумма промахов без знака, делённая на число строк."),
   ],
   [
     "RMSE",
-    "Корень из среднего квадрата ошибки. Крупный промах влияет сильнее, чем в средней абсолютной ошибке.",
+    t("Корень из среднего квадрата ошибки. Крупный промах влияет сильнее, чем в средней абсолютной ошибке."),
   ],
   [
     "baseline",
-    "Простая догадка для сравнения. Обычно это середина ответов на обучении.",
+    t("Простая догадка для сравнения. Обычно это середина ответов на обучении."),
   ],
   [
-    "Признак",
-    "Число, которое уже известно в момент прогноза.",
+    t("Признак"),
+    t("Число, которое уже известно в момент прогноза."),
   ],
   [
     "Train",
-    "Строки, на которых правило подбирают.",
+    t("Строки, на которых правило подбирают."),
   ],
   [
     "Test",
-    "Строки, которые смотрят один раз, когда правило уже выбрано.",
+    t("Строки, которые смотрят один раз, когда правило уже выбрано."),
   ],
   [
     "Pipeline",
-    "Преобразование признаков и модель обучаются вместе и только на разрешённых строках.",
+    t("Преобразование признаков и модель обучаются вместе и только на разрешённых строках."),
   ],
-  ["Ridge", "Линейная модель со штрафом за слишком большие веса."],
+  ["Ridge", t("Линейная модель со штрафом за слишком большие веса.")],
   [
     "validation",
-    "Строки, на которых сравнивают варианты и выбирают один. Веса на них не подбирают.",
+    t("Строки, на которых сравнивают варианты и выбирают один. Веса на них не подбирают."),
   ],
   [
-    "фолд",
-    "Кусок данных, который по очереди служит проверкой внутри обучающей части.",
+    t("фолд"),
+    t("Кусок данных, который по очереди служит проверкой внутри обучающей части."),
   ],
   [
-    "утечк",
-    "В обучение попало то, чего в момент прогноза ещё не существовало.",
+    t("утечк"),
+    t("В обучение попало то, чего в момент прогноза ещё не существовало."),
   ],
   [
-    "сигмоид",
-    "Кривая, которая превращает любое число в значение от 0 до 1.",
+    t("сигмоид"),
+    t("Кривая, которая превращает любое число в значение от 0 до 1."),
   ],
   [
-    "остатк",
-    "Ответ минус текущий прогноз. Следующее дерево учится угадывать эту разницу.",
+    t("остатк"),
+    t("Ответ минус текущий прогноз. Следующее дерево учится угадывать эту разницу."),
+  ],
+  [
+    "TF-IDF",
+    t("Числовой способ записать текст через частоты слов и пар слов."),
+  ],
+  [
+    t("логистическ"),
+    t("Линейная модель для класса. Её ответ можно читать как оценку в пользу одного из классов."),
+  ],
+  [
+    t("стратифицир"),
+    t("При разбиении в каждой части сохраняют примерно ту же долю классов, что и во всей выборке."),
+  ],
+  [
+    "macro-F1",
+    t("Среднее F1 по классам, где каждый класс весит одинаково."),
+  ],
+  [
+    "SVM",
+    t("Классификатор, который ищет границу с наибольшим зазором между классами."),
+  ],
+  [
+    "MiniLM",
+    t("Готовая модель, которая переводит текст в вектор смысла."),
+  ],
+  [
+    "bert-tiny",
+    t("Маленькая готовая языковая модель. Её можно дообучить на своей задаче."),
+  ],
+  [
+    "seed",
+    t("Число, которое фиксирует случайное разбиение и делает повтор запуска таким же."),
+  ],
+  [
+    t("дообуч"),
+    t("Готовую модель продолжают учить на своих примерах, а не собирают с нуля."),
   ],
 ];
+function russianStem(word) {
+  if (word.length < 6 || !/[А-Яа-яЁё]/.test(word)) return word;
+  return word.slice(0, -1);
+}
+function termPattern(word) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (/^[\x00-\x7F]+$/.test(word))
+    return new RegExp("(?<![A-Za-z0-9])" + escaped + "(?![A-Za-z0-9])", "i");
+  if (/[\u4e00-\u9fff]/.test(word)) return new RegExp(escaped);
+  const parts = word.split(/\s+/).map((part, index, all) => {
+    const piece = index === all.length - 1 ? russianStem(part) : part;
+    return piece.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  });
+  parts[parts.length - 1] += "[\\p{L}]*";
+  return new RegExp(parts.join("\\s+"), "iu");
+}
+function termCatalog() {
+  const entries = [];
+  const add = (word, tip) => {
+    const clean = String(word || "").trim();
+    if (clean.length < 2 || !tip) return;
+    entries.push([clean, tip]);
+  };
+  for (const [word, tip] of termHints) add(word, tip);
+  for (const group of glossary) {
+    for (const term of group.terms) {
+      add(term.name, term.meaning);
+      for (const alias of String(term.also || "").split(/[,;/]/)) add(alias, term.meaning);
+    }
+  }
+  const seen = new Set();
+  return entries
+    .filter(([word]) => {
+      const key = word.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => b[0].length - a[0].length);
+}
 function hintText(raw, seen) {
   let html = e(raw);
   for (const [word, tip] of termHints) {
@@ -110,9 +186,12 @@ function hintText(raw, seen) {
     if (seen.has(key)) continue;
     const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const latin = /^[\x00-\x7F]+$/.test(word);
+    const han = /[\u4e00-\u9fff]/.test(word);
     const re = latin
       ? new RegExp("(?<![A-Za-z])" + escaped + "(?![A-Za-z])", "i")
-      : new RegExp(escaped + "[А-Яа-яЁё]*", "i");
+      : han
+        ? new RegExp(escaped)
+        : new RegExp(escaped + "[\\p{L}]*", "iu");
     const found = html.match(re);
     if (!found) continue;
     seen.add(key);
@@ -157,6 +236,8 @@ function bindTerms(root) {
     tip.style.top = top + "px";
   };
   root.querySelectorAll("abbr.term").forEach((el) => {
+    if (el.dataset.bound) return;
+    el.dataset.bound = "1";
     el.addEventListener("mouseenter", () => show(el));
     el.addEventListener("mouseleave", hide);
     el.addEventListener("focus", () => show(el));
@@ -164,6 +245,52 @@ function bindTerms(root) {
     el.addEventListener("click", () => show(el));
   });
 }
+function markTerms(root) {
+  if (!root) return;
+  const seen = new Set(
+    [...root.querySelectorAll("abbr.term")].map(
+      (el) => el.dataset.term || el.textContent.toLowerCase(),
+    ),
+  );
+  for (const [word, tip] of termCatalog()) {
+    const key = word.toLowerCase();
+    if (seen.has(key)) continue;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    let marked = false;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (
+        !parent ||
+        parent.closest("pre, code, script, style, abbr.term, textarea, #term-tip, .glossary-term h3, .glossary-also")
+      )
+        continue;
+      const found = node.nodeValue.match(termPattern(word));
+      if (!found) continue;
+      const range = document.createRange();
+      range.setStart(node, found.index);
+      range.setEnd(node, found.index + found[0].length);
+      const abbr = document.createElement("abbr");
+      abbr.className = "term";
+      abbr.tabIndex = 0;
+      abbr.dataset.tip = tip;
+      abbr.dataset.term = key;
+      range.surroundContents(abbr);
+      seen.add(key);
+      marked = true;
+      break;
+    }
+    if (marked) seen.add(key);
+  }
+  bindTerms(root);
+}
+let markingTerms = false;
+const termObserver = new MutationObserver(() => {
+  if (markingTerms) return;
+  markingTerms = true;
+  markTerms(view);
+  markingTerms = false;
+});
 function renderTable(table) {
   return (
     '<div class="table-scroll"><table class="lesson-table"><caption>' +
@@ -192,7 +319,7 @@ const moduleIcons = [
   "pulse",
 ];
 const colors = ["lilac", "mint", "amber", "blue"];
-const stages = ["Разбор", "Тренажёр I", "Тренажёр II", "Практика", "Проверка"];
+const stages = [t("Разбор"), t("Тренажёр I"), t("Тренажёр II"), t("Практика"), t("Проверка")];
 const key = "gradient-ml-course-v2";
 const legacyKey = "gradient-ml-course-v1";
 let state = { done: {}, notes: {}, quiz: {}, last: [0, 0] };
@@ -284,36 +411,36 @@ function row(m, full = false) {
     e(c.title) +
     "</strong>" +
     (full ? "<p>" + e(c.subtitle) + "</p>" : "") +
-    '<div class="row-meta">Модуль ' +
+    t('<div class="row-meta">Модуль ') +
     String(m + 1).padStart(2, "0") +
     " · " +
     e(c.duration) +
     " · " +
-    (n === 5 ? "Завершён" : n ? n + "/5 этапов" : "5 этапов") +
+    (n === 5 ? t("Завершён") : n ? n + t("/5 этапов") : t("5 этапов")) +
     '</div></div><span class="row-play">' +
     icon(n === 5 ? "check" : "play") +
     "</span></a>"
   );
 }
 function progress() {
-  const t = total(),
-    per = Math.round((t / max) * 100);
+  const finished = total(),
+    per = Math.round((finished / max) * 100);
   return (
-    '<section class="panel progress-card"><h2>Ваш прогресс</h2><div class="progress-num">' +
+    t('<section class="panel progress-card"><h2>Ваш прогресс</h2><div class="progress-num">') +
     per +
-    '%</div><div class="bar" role="progressbar" aria-label="Завершённые этапы" aria-valuenow="' +
+    t('%</div><div class="bar" role="progressbar" aria-label="Завершённые этапы" aria-valuenow="') +
     per +
     '" aria-valuemin="0" aria-valuemax="100"><i style="width:' +
     per +
     '%"></i></div><p>' +
-    t +
-    " из " +
+    finished +
+    t(" из ") +
     max +
-    " этапов · " +
+    t(" этапов · ") +
     course.filter((_, m) => count(m) === 5).length +
-    " из " +
+    t(" из ") +
     course.length +
-    " модулей</p></section>"
+    t(" модулей</p></section>")
   );
 }
 const pagehead = (sup, title, sub) =>
@@ -339,15 +466,15 @@ function home() {
   document.querySelector("#continue").href =
     total() === max ? "#projects" : link(m, s);
   document.querySelector("#continue-label").textContent =
-    total() === max ? "К проектам" : "Сегодня: " + course[m].title;
+    total() === max ? t("К проектам") : t("Сегодня: ") + course[m].title;
   const trainerCount = workshops.reduce((sum, pack) => sum + pack.length, 0);
   view.insertAdjacentHTML(
     "beforeend",
     '<div class="stats">' +
       [
-        ["book", "lilac", String(course.length), "учебных модулей"],
-        ["flask", "mint", String(trainerCount), "тренажёров"],
-        ["box", "amber", "2", "проекта до конца модулей"],
+        ["book", "lilac", String(course.length), t("учебных модулей")],
+        ["flask", "mint", String(trainerCount), t("тренажёров")],
+        ["box", "amber", "3", t("проекта до конца модулей")],
       ]
         .map(
           ([k, c, n, t]) =>
@@ -360,20 +487,20 @@ function home() {
             "</small></div></div>",
         )
         .join("") +
-      '</div><div class="overview-grid"><section class="panel"><div class="sectionhead"><h2>Программа курса</h2><a class="textlink" href="#modules">Все модули</a></div><div class="module-list">' +
+      t('</div><div class="overview-grid"><section class="panel"><div class="sectionhead"><h2>Программа курса</h2><a class="textlink" href="#modules">Все модули</a></div><div class="module-list">') +
       course
         .slice(0, 4)
         .map((_, i) => row(i))
         .join("") +
       '</div></section><aside class="rail">' +
       progress() +
-      '<section class="panel profile-card"><div class="overline">Ваша база</div><h2>Из backend в ML</h2><p>В Trady вы индексировали 65 000 активно торгующих кошельков и считали им PnL. В Trady и Shogun исполнение сделки сократили с 1,5 с до 100-200 мс. Здесь тот же опыт пригодится для признаков на момент решения, временного разбиения и мониторинга модели.</p><p><a class="textlink" href="#trading">Что ещё нужно в торговых системах</a></p><div class="chips"><span>Rust</span><span>TypeScript</span><span>ClickHouse</span></div></section></aside></div>',
+      t('<section class="panel profile-card"><div class="overline">Ваша база</div><h2>Из backend в ML</h2><p>В Trady вы индексировали 65 000 активно торгующих кошельков и считали им PnL. В Trady и Shogun исполнение сделки сократили с 1,5 с до 100-200 мс. Здесь тот же опыт пригодится для признаков на момент решения, временного разбиения и мониторинга модели.</p><p><a class="textlink" href="#trading">Что ещё нужно в торговых системах</a></p><p><a class="textlink" href="#tune">Сравнить дообучение и другие способы</a></p><div class="chips"><span>Rust</span><span>TypeScript</span><span>ClickHouse</span></div></section></aside></div>'),
   );
   view.insertAdjacentHTML(
     "beforeend",
     (coreDone()
-      ? '<section class="panel graduation"><h2>После основных модулей</h2><div class="bank-grid"><a class="textlink" href="#projects">Четыре проекта на реальных данных</a><a class="textlink" href="#interview">Пробное интервью по пяти темам</a><a class="textlink" href="#models">Готовые модели и рецепты запуска</a></div></section>'
-      : '<section class="panel"><h2>Пока закрыто</h2><p>Собеседование, каталог моделей, распознавание цифр и рекомендации откроются после всех модулей. Сегодняшний шаг — кнопка вверху.</p></section>'),
+      ? t('<section class="panel graduation"><h2>После основных модулей</h2><div class="bank-grid"><a class="textlink" href="#projects">Пять проектов на реальных данных</a><a class="textlink" href="#interview">Пробное интервью по пяти темам</a><a class="textlink" href="#models">Готовые модели и рецепты запуска</a></div></section>')
+      : t('<section class="panel"><h2>Пока закрыто</h2><p>Собеседование, каталог моделей, распознавание цифр и рекомендации откроются после всех модулей. Сегодняшний шаг — кнопка вверху.</p></section>')),
   );
   const c = document.querySelector("#terrain");
   observe(c, () => drawTerrain(c));
@@ -383,11 +510,11 @@ function renderGlossary() {
   const query = "";
   view.innerHTML =
     pagehead(
-      "Справочник",
-      "Словарь ML",
-      "Термины курса простыми словами. У каждого есть пример из обычной жизни, чтобы формула не оставалась только формулой.",
+      t("Справочник"),
+      t("Словарь ML"),
+      t("Термины курса простыми словами. У каждого есть пример из обычной жизни, чтобы формула не оставалась только формулой."),
     ) +
-    '<label class="glossary-search">Найти термин<input id="glossary-query" type="search" autocomplete="off" placeholder="математическое ожидание, MAE, утечка" /></label>' +
+    t('<label class="glossary-search">Найти термин<input id="glossary-query" type="search" autocomplete="off" placeholder="математическое ожидание, MAE, утечка" /></label>') +
     '<div id="glossary-list"></div>';
   const input = document.querySelector("#glossary-query");
   const paint = (value) => {
@@ -414,7 +541,7 @@ function renderGlossary() {
                 e(term.also) +
                 "</p><p>" +
                 e(term.meaning) +
-                '</p><p class="glossary-example"><b>Из жизни.</b> ' +
+                t('</p><p class="glossary-example"><b>Из жизни.</b> ') +
                 e(term.example) +
                 "</p></article>",
             )
@@ -425,7 +552,7 @@ function renderGlossary() {
       .join("");
     document.querySelector("#glossary-list").innerHTML =
       groups ||
-      '<section class="panel"><p>Такого термина в словаре нет. Попробуйте другое слово.</p></section>';
+      t('<section class="panel"><p>Такого термина в словаре нет. Попробуйте другое слово.</p></section>');
   };
   paint(query);
   input.addEventListener("input", () => paint(input.value));
@@ -435,14 +562,14 @@ function renderTrading() {
     "<ul>" + items.map((item) => "<li>" + e(item) + "</li>").join("") + "</ul>";
   view.innerHTML =
     pagehead(
-      "После общей базы",
-      "ML в торговых системах",
-      "Девять модулей дают общий контракт модели. Ниже то, чего этому контракту ещё не хватает рядом со сделкой, и где в такой системе появляются или теряются деньги.",
+      t("После общей базы"),
+      t("ML в торговых системах"),
+      t("Девять модулей дают общий контракт модели. Ниже то, чего этому контракту ещё не хватает рядом со сделкой, и где в такой системе появляются или теряются деньги."),
     ) +
-    '<section class="panel"><h2>Что курс уже закрывает</h2>' +
+    t('<section class="panel"><h2>Что курс уже закрывает</h2>') +
     list(tradingGuide.already) +
-    '<p><a class="textlink" href="#glossary">Торговые слова лежат в словаре</a></p></section>' +
-    '<section class="panel"><h2>Что ещё нужно ML-инженеру</h2>' +
+    t('<p><a class="textlink" href="#glossary">Торговые слова лежат в словаре</a></p></section>') +
+    t('<section class="panel"><h2>Что ещё нужно ML-инженеру</h2>') +
     tradingGuide.needed
       .map(
         (item) =>
@@ -450,7 +577,7 @@ function renderTrading() {
       )
       .join("") +
     "</section>" +
-    '<section class="panel"><h2>Где здесь деньги</h2><p>Модель полезна там, где заранее нужно угадать число, класс или порядок разбора. Ниже места, где система зарабатывает или теряет, и что из этого можно отдать модели.</p>' +
+    t('<section class="panel"><h2>Где здесь деньги</h2><p>Модель полезна там, где заранее нужно угадать число, класс или порядок разбора. Ниже места, где система зарабатывает или теряет, и что из этого можно отдать модели.</p>') +
     tradingGuide.money
       .map(
         (item) =>
@@ -458,13 +585,13 @@ function renderTrading() {
           e(item.title) +
           "</h3><p>" +
           e(item.body) +
-          "</p><p><b>Что может ML.</b> " +
+          t("</p><p><b>Что может ML.</b> ") +
           e(item.ml) +
           "</p>",
       )
       .join("") +
     "</section>" +
-    '<section class="panel"><h2>Как дообучить модель с Hugging Face</h2><p>' +
+    t('<section class="panel"><h2>Как дообучить модель с Hugging Face</h2><p>') +
     e(tradingGuide.tune.intro) +
     "</p><p>" +
     e(tradingGuide.tune.data) +
@@ -476,30 +603,119 @@ function renderTrading() {
           e(item.title) +
           "</h3><p>" +
           e(item.how) +
-          "</p><p><b>Что можно получить.</b> " +
+          t("</p><p><b>Что можно получить.</b> ") +
           e(item.get) +
-          "</p><p><b>Цена способа.</b> " +
+          t("</p><p><b>Цена способа.</b> ") +
           e(item.cost) +
           "</p>",
       )
       .join("") +
-    "<h3>Что из этого можно получить на торговых данных</h3>" +
+    t("<h3>Что из этого можно получить на торговых данных</h3>") +
     list(tradingGuide.tune.outcomes) +
-    "<h3>Чего дообучение само не даёт</h3>" +
+    t("<h3>Чего дообучение само не даёт</h3>") +
     list(tradingGuide.tune.limits) +
+    t('<p><a class="textlink" href="#tune">Пройти сравнение способов на учебной задаче</a></p>') +
     "</section>" +
-    '<section class="panel"><h2>С чего начать с текущей базой</h2>' +
+    t('<section class="panel"><h2>С чего начать с текущей базой</h2>') +
     list(tradingGuide.next) +
-    "<h2>Чего не обещать</h2>" +
+    t("<h2>Чего не обещать</h2>") +
     list(tradingGuide.avoid) +
     "</section>";
+}
+function renderTune() {
+  const list = (items) =>
+    "<ul>" + items.map((item) => "<li>" + e(item) + "</li>").join("") + "</ul>";
+  const table =
+    t('<div class="table-scroll"><table class="lesson-table"><caption>Измеренный запуск на отложенных SMS. F1, precision и recall считаются для класса spam.</caption><thead><tr>') +
+    tuneGuide.columns.map((name) => "<th>" + e(name) + "</th>").join("") +
+    "</tr></thead><tbody>" +
+    tuneGuide.rows
+      .map(
+        (row) =>
+          "<tr>" +
+          row.map((cell, index) => (index ? "<td>" + e(cell) + "</td>" : "<th>" + e(cell) + "</th>")).join("") +
+          "</tr>",
+      )
+      .join("") +
+    "</tbody></table></div>";
+  view.innerHTML =
+    pagehead(
+      t("Практика на тексте"),
+      t("Дообучение и другие способы"),
+      t("Сравните fine-tuning с более дешёвыми способами на одной задаче. Сначала метод, потом измеренное число, потом свой вывод."),
+    ) +
+    t('<section class="panel"><h2>Зачем сравнивать несколько способов</h2><p>') +
+    e(tuneGuide.intro) +
+    "</p><p>" +
+    e(tuneGuide.task) +
+    "</p><p>" +
+    e(tuneGuide.split) +
+    "</p></section>" +
+    t('<section class="panel"><h2>Способы</h2>') +
+    tuneGuide.methods
+      .map(
+        (item) =>
+          "<h3>" +
+          e(item.title) +
+          "</h3><p>" +
+          e(item.how) +
+          t("</p><p><b>Что можно получить.</b> ") +
+          e(item.get) +
+          t("</p><p><b>Цена способа.</b> ") +
+          e(item.cost) +
+          "</p>",
+      )
+      .join("") +
+    "</section>" +
+    t('<section class="panel"><h2>Что получилось на этом запуске</h2>') +
+    table +
+    list(tuneGuide.reading) +
+    t('<p><a class="textlink" href="#projects">Скачать проект и повторить запуск</a></p></section>') +
+    t('<section class="panel"><h2>Проверьте себя</h2><div id="tune-practice"></div></section>') +
+    t('<section class="panel"><h2>Чего этот опыт не показывает</h2>') +
+    list(tuneGuide.limits) +
+    "</section>";
+  const host = document.querySelector("#tune-practice");
+  tuneGuide.practice.forEach((item, index) => {
+    const box = document.createElement("div");
+    box.className = "quiz";
+    box.innerHTML =
+      "<h3>" +
+      e(item.prompt) +
+      '</h3><div class="answers">' +
+      item.options
+        .map(
+          (option, optionIndex) =>
+            '<button type="button" class="answer" data-answer="' +
+            optionIndex +
+            '">' +
+            e(option) +
+            "</button>",
+        )
+        .join("") +
+      '</div><div class="feedback" hidden></div>';
+    const reply = box.querySelector(".feedback");
+    box.querySelectorAll(".answer").forEach((button) => {
+      button.onclick = () => {
+        const chosen = Number(button.dataset.answer);
+        box.querySelectorAll(".answer").forEach((other) => {
+          other.setAttribute("aria-pressed", Number(other.dataset.answer) === chosen);
+        });
+        reply.hidden = false;
+        reply.textContent =
+          (chosen === item.correct ? t("Верно. ") : t("Попробуйте ещё раз. ")) + item.explanation;
+      };
+    });
+    box.dataset.step = String(index + 1);
+    host.append(box);
+  });
 }
 function renderModules() {
   view.innerHTML =
     pagehead(
-      "Учебный маршрут",
-      "Учебные модули",
-      "Первый модуль — словарь и пять чисел. Дальше в каждом модуле разбор, два тренажёра, самостоятельная работа и проверка.",
+      t("Учебный маршрут"),
+      t("Учебные модули"),
+      t("Первый модуль — словарь и пять чисел. Дальше в каждом модуле разбор, два тренажёра, самостоятельная работа и проверка."),
     ) +
     '<div class="overview-grid"><section class="panel module-list full">' +
     course.map((_, m) => row(m, true)).join("") +
@@ -513,7 +729,7 @@ function lesson(m, s) {
   save("last");
   view.innerHTML =
     pagehead(
-      "Модуль " +
+      t("Модуль ") +
       String(m + 1).padStart(2, "0") +
       " / " +
       String(course.length).padStart(2, "0") +
@@ -522,7 +738,7 @@ function lesson(m, s) {
       e(c.title),
       e(c.subtitle),
     ) +
-    '<div class="lesson-grid"><div><nav class="step-tabs" aria-label="Этапы урока">' +
+    t('<div class="lesson-grid"><div><nav class="step-tabs" aria-label="Этапы урока">') +
     stages
       .map(
         (t, i) =>
@@ -538,11 +754,11 @@ function lesson(m, s) {
           "</a>",
       )
       .join("") +
-    '</nav><section class="panel stage-card"><div class="step-title">Этап ' +
+    t('</nav><section class="panel stage-card"><div class="step-title">Этап ') +
     (s + 1) +
-    ' из 5</div><div id="stage"></div><div class="lesson-nav" id="stage-nav"></div></section></div><aside class="rail">' +
+    t(' из 5</div><div id="stage"></div><div class="lesson-nav" id="stage-nav"></div></section></div><aside class="rail">') +
     progress() +
-    '<section class="panel lesson-toc"><h2>Модули</h2>' +
+    t('<section class="panel lesson-toc"><h2>Модули</h2>') +
     course
       .map(
         (l, i) =>
@@ -576,7 +792,7 @@ function lesson(m, s) {
     if (s === 0 && !done(m, 0)) {
       const b = document.createElement("button");
       b.className = "btn";
-      b.textContent = "Разбор изучен";
+      b.textContent = t("Разбор изучен");
       b.onclick = complete;
       holder.append(b);
     }
@@ -591,7 +807,7 @@ function lesson(m, s) {
             ? "#projects"
             : link(m + 1, nextStage(m + 1));
       a.textContent =
-        s < 4 ? "Следующий этап" : lastModule ? "К проектам" : "Следующий модуль";
+        s < 4 ? t("Следующий этап") : lastModule ? t("К проектам") : t("Следующий модуль");
       holder.append(a);
     }
   }
@@ -610,7 +826,7 @@ function lesson(m, s) {
       : "";
     const labLink =
       c.lab === "gradient"
-        ? '<p><a class="btn" href="#lab">Открыть лабораторию и сделать один шаг</a></p>'
+        ? t('<p><a class="btn" href="#lab">Открыть лабораторию и сделать один шаг</a></p>')
         : "";
     box.innerHTML =
       labLink +
@@ -640,11 +856,11 @@ function lesson(m, s) {
   if (s === 3) {
     box.className = "practice";
     box.innerHTML =
-      "<h2>Самостоятельная работа</h2><p>" +
+      t("<h2>Самостоятельная работа</h2><p>") +
       e(c.exercise) +
-      "</p><details><summary>Критерий готовности</summary><p>" +
+      t("</p><details><summary>Критерий готовности</summary><p>") +
       e(c.criteria) +
-      '</p></details><label for="note">Ваше решение или ссылка на результат</label><textarea id="note" name="solution" placeholder="Например, MAE базовой модели равна…"></textarea><small class="hint">Заметки и прогресс сохраняются в этом браузере.</small><div class="lesson-nav"><button class="btn secondary" id="practice-done">Отметить выполнение</button></div>';
+      t('</p></details><label for="note">Ваше решение или ссылка на результат</label><textarea id="note" name="solution" placeholder="Например, MAE базовой модели равна…"></textarea><small class="hint">Заметки и прогресс сохраняются в этом браузере.</small><div class="lesson-nav"><button class="btn secondary" id="practice-done">Отметить выполнение</button></div>');
     const input = box.querySelector("textarea"),
       b = box.querySelector("button");
     input.value = state.notes[m] || "";
@@ -657,9 +873,9 @@ function lesson(m, s) {
     b.onclick = () => {
       complete();
       b.disabled = true;
-      b.textContent = "Практика выполнена";
+      b.textContent = t("Практика выполнена");
     };
-    if (done(m, s)) b.textContent = "Практика выполнена";
+    if (done(m, s)) b.textContent = t("Практика выполнена");
   }
   if (s === 3) {
     const resources = c.lab
@@ -667,10 +883,10 @@ function lesson(m, s) {
         (c.lab === "threshold" ? "#lab/threshold" : "#lab") +
         '">' +
         (c.lab === "gradient"
-          ? "Открыть лабораторию градиента"
-          : "Открыть лабораторию порогов") +
+          ? t("Открыть лабораторию градиента")
+          : t("Открыть лабораторию порогов")) +
         "</a>"
-      : '<a class="textlink" href="#projects">Исходный код и данные проектов</a>';
+      : t('<a class="textlink" href="#projects">Исходный код и данные проектов</a>');
     box.insertAdjacentHTML("beforeend", resources);
   }
   if (s === 4) {
@@ -696,10 +912,10 @@ function lesson(m, s) {
         .forEach((b) =>
           b.setAttribute("aria-pressed", Number(b.dataset.answer) === i),
         );
-      const t = box.querySelector("#reply");
-      t.className = "feedback";
-      t.textContent =
-        (i === q.correct ? "Верно. " : "Попробуйте ещё раз. ") + q.explanation;
+      const reply = box.querySelector("#reply");
+      reply.className = "feedback";
+      reply.textContent =
+        (i === q.correct ? t("Верно. ") : t("Попробуйте ещё раз. ")) + q.explanation;
     };
     box.querySelectorAll(".answer").forEach(
       (b) =>
@@ -726,7 +942,7 @@ function workshop(box, x, complete, wasDone) {
         x.data.map((line) => hintText(line, seen)).join("<br>") +
         "</div>"
       : "") +
-    '<div class="answers" id="inputs"></div><button class="btn secondary" id="submit">Проверить ответ</button><details><summary>Подсказка</summary><p>' +
+    t('<div class="answers" id="inputs"></div><button class="btn secondary" id="submit">Проверить ответ</button><details><summary>Подсказка</summary><p>') +
     hintText(x.hint, seen) +
     '</p></details><div aria-live="polite" id="reply"></div>';
   const area = box.querySelector("#inputs"),
@@ -734,7 +950,7 @@ function workshop(box, x, complete, wasDone) {
   let order = x.options.map((_, i) => i);
   if (x.type === "number")
     area.innerHTML =
-      '<label for="numeric">Числовой ответ</label><input class="numinput" id="numeric" name="answer" type="text" inputmode="decimal" autocomplete="off">';
+      t('<label for="numeric">Числовой ответ</label><input class="numinput" id="numeric" name="answer" type="text" inputmode="decimal" autocomplete="off">');
   if (x.type === "multi")
     area.innerHTML = x.options
       .map(
@@ -760,15 +976,15 @@ function workshop(box, x, complete, wasDone) {
               i +
               '" data-d="-1" ' +
               (!i ? "disabled" : "") +
-              ' aria-label="Выше: ' +
+              t(' aria-label="Выше: ') +
               e(x.options[k]) +
-              '">Выше</button><button class="move" data-at="' +
+              t('">Выше</button><button class="move" data-at="') +
               i +
               '" data-d="1" ' +
               (i === order.length - 1 ? "disabled" : "") +
-              ' aria-label="Ниже: ' +
+              t(' aria-label="Ниже: ') +
               e(x.options[k]) +
-              '">Ниже</button></div></li>',
+              t('">Ниже</button></div></li>'),
           )
           .join("") +
         "</ol>";
@@ -792,7 +1008,7 @@ function workshop(box, x, complete, wasDone) {
   }
   if (wasDone) {
     reply.className = "hint";
-    reply.textContent = "Этап уже пройден. Можно решить ещё раз.";
+    reply.textContent = t("Этап уже пройден. Можно решить ещё раз.");
   }
   box.querySelector("#submit").onclick = () => {
     let ok = false;
@@ -813,8 +1029,8 @@ function workshop(box, x, complete, wasDone) {
     if (x.type === "order") ok = order.join() === x.expected.join();
     reply.className = "feedback";
     reply.textContent = ok
-      ? "Верно. " + x.explanation
-      : "Пока не сходится. " + x.hint;
+      ? t("Верно. ") + x.explanation
+      : t("Пока не сходится. ") + x.hint;
     if (ok) complete();
   };
   bindTerms(box);
@@ -822,23 +1038,23 @@ function workshop(box, x, complete, wasDone) {
 function laboratory() {
   view.innerHTML =
     pagehead(
-      "Эксперимент",
-      "Лаборатория градиента",
-      "Одна прямая и один признак. Сделайте шаг и посмотрите, как ошибка на обучении уменьшается. Формулу этого шага разбирает модуль «Как обучается модель» после этой страницы.",
+      t("Эксперимент"),
+      t("Лаборатория градиента"),
+      t("Одна прямая и один признак. Сделайте шаг и посмотрите, как ошибка на обучении уменьшается. Формулу этого шага разбирает модуль «Как обучается модель» после этой страницы."),
     ) +
-    '<div class="lab-grid"><section class="panel lab-box"><h2>Модель и наблюдения</h2><p class="hint">X — индекс массы тела. Y — количественный показатель прогрессирования через год.</p><canvas aria-label="Диаграмма наблюдений и обучаемая прямая. Числовые результаты доступны ниже."></canvas><div class="lab-legend"><span><i></i>Обучение</span><span><i></i>Проверка</span><span><i></i>Модель</span></div><p class="lab-output hint" aria-live="polite">Загрузка данных…</p></section><section class="panel controls"><h2>Параметры обучения</h2><label>Скорость обучения<select><option value=".02">0,02 · медленно</option><option value=".12" selected>0,12 · умеренно</option><option value=".7">0,70 · крупный шаг</option></select></label><div class="lesson-nav"><button class="btn" data-steps="1">Один шаг</button><button class="btn secondary" data-steps="10">10 шагов</button></div><div class="lab-metrics" aria-live="polite">' +
+    t('<div class="lab-grid"><section class="panel lab-box"><h2>Модель и наблюдения</h2><p class="hint">X — индекс массы тела. Y — количественный показатель прогрессирования через год.</p><canvas aria-label="Диаграмма наблюдений и обучаемая прямая. Числовые результаты доступны ниже."></canvas><div class="lab-legend"><span><i></i>Обучение</span><span><i></i>Проверка</span><span><i></i>Модель</span></div><p class="lab-output hint" aria-live="polite">Загрузка данных…</p></section><section class="panel controls"><h2>Параметры обучения</h2><label>Скорость обучения<select><option value=".02">0,02 · медленно</option><option value=".12" selected>0,12 · умеренно</option><option value=".7">0,70 · крупный шаг</option></select></label><div class="lesson-nav"><button class="btn" data-steps="1">Один шаг</button><button class="btn secondary" data-steps="10">10 шагов</button></div><div class="lab-metrics" aria-live="polite">') +
     [
-      ["epoch", "Шаги"],
-      ["slope", "Наклон"],
+      ["epoch", t("Шаги")],
+      ["slope", t("Наклон")],
       ["rmse", "RMSE train"],
-      ["mae", "MAE проверки"],
+      ["mae", t("MAE проверки")],
     ]
       .map(
         ([k, v]) =>
           '<div><b data-result="' + k + '">—</b><small>' + v + "</small></div>",
       )
       .join("") +
-    '</div><button class="btn secondary" data-steps="0">Сбросить</button></section></div><section class="panel practice"><h2>Что проверить</h2><p>Сначала один маленький шаг: ошибка на обучении обычно падает, наклон чуть меняется. Затем сбросьте модель и возьмите крупный шаг. Прямая может перескочить точки, и ошибка вырастет. Каждое обновление смотрит только на обучающие строки.</p><p>Модель начинает со среднего ответа. Признак приведён к единичному стандартному отклонению на обучении. Предсказание равно среднему ответу плюс наклон, умноженный на этот признак. В Python-проекте используются все десять признаков и другое разбиение.</p><a class="textlink" href="#lesson/5/1">Вернуться к формуле шага</a></section>';
+    t('</div><button class="btn secondary" data-steps="0">Сбросить</button></section></div><section class="panel practice"><h2>Что проверить</h2><p>Сначала один маленький шаг: ошибка на обучении обычно падает, наклон чуть меняется. Затем сбросьте модель и возьмите крупный шаг. Прямая может перескочить точки, и ошибка вырастет. Каждое обновление смотрит только на обучающие строки.</p><p>Модель начинает со среднего ответа. Признак приведён к единичному стандартному отклонению на обучении. Предсказание равно среднему ответу плюс наклон, умноженный на этот признак. В Python-проекте используются все десять признаков и другое разбиение.</p><a class="textlink" href="#lesson/5/1">Вернуться к формуле шага</a></section>');
   view.insertAdjacentHTML(
     "beforeend",
     `<section class="panel threshold"><div class="overline">Решение по прогнозу</div><h2>Когда предупреждать о долгой поездке?</h2>
@@ -859,22 +1075,22 @@ function projects() {
   const later = coreDone();
   view.innerHTML =
     pagehead(
-      "Итоговая практика",
-      "Практические ML-проекты",
+      t("Итоговая практика"),
+      t("Практические ML-проекты"),
       later
-        ? "Скачайте исходный код и выполните команды в каталоге проекта. В каждом архиве есть инструкции по установке, воспроизводимый эксперимент и вопросы для разбора."
-        : "Сейчас открыты два проекта: одна таблица и прогноз поездки. Распознавание цифр и рекомендации откроются после всех модулей.",
+        ? t("Скачайте исходный код и выполните команды в каталоге проекта. В каждом архиве есть инструкции по установке, воспроизводимый эксперимент и вопросы для разбора.")
+        : t("Сейчас открыты три проекта: таблица, прогноз поездки и сравнение способов подстроить текстовую модель. Распознавание цифр и рекомендации откроются после всех модулей."),
     ) +
     '<div class="project-grid">' +
     projectCard(
       "flask",
       "lilac",
-      "Регрессия и модель как API",
-      "442 наблюдения Diabetes, 10 числовых признаков. Сравните медиану, Ridge и градиентный бустинг. Даже более сложная модель может проиграть простой.",
+      t("Регрессия и модель как API"),
+      t("442 наблюдения Diabetes, 10 числовых признаков. Сравните медиану, Ridge и градиентный бустинг. Даже более сложная модель может проиграть простой."),
       [
-        "Разделите данные на train, validation и test (264 / 89 / 89). Выберите модель по MAE на validation.",
-        "Переобучите победителя на train + validation. Тестовый MAE Ridge — 42,86 против 62,74 у медианы.",
-        "Отправьте запрос в FastAPI, затем проверьте сдвиг признаков и ошибку при появлении ответов.",
+        t("Разделите данные на train, validation и test (264 / 89 / 89). Выберите модель по MAE на validation."),
+        t("Переобучите победителя на train + validation. Тестовый MAE Ridge — 42,86 против 62,74 у медианы."),
+        t("Отправьте запрос в FastAPI, затем проверьте сдвиг признаков и ошибку при появлении ответов."),
       ],
       "cd lab\npython -m pip install -r requirements.txt\npython train.py\npython -m uvicorn app:app --port 8000",
       "ml-lab.zip",
@@ -882,26 +1098,39 @@ function projects() {
     projectCard(
       "pulse",
       "mint",
-      "Прогноз длительности поездки",
-      "6 433 исходные записи NYC Taxi. В момент посадки вам известны час, зона и тип такси. Реальная длительность появится лишь после завершения поездки.",
+      t("Прогноз длительности поездки"),
+      t("6 433 исходные записи NYC Taxi. В момент посадки вам известны час, зона и тип такси. Реальная длительность появится лишь после завершения поездки."),
       [
-        "Постройте признаки на момент посадки. Уберите поездки, чей ответ ещё не был известен на границе обучения.",
-        "Сравните медиану и бустинг по времени. На 1 225 тестовых поездках MAE — 7,11 против 7,70 минуты.",
-        "Получите прогноз для новой поездки. Сравните дневные и ночные ошибки и решите, когда переобучать модель.",
+        t("Постройте признаки на момент посадки. Уберите поездки, чей ответ ещё не был известен на границе обучения."),
+        t("Сравните медиану и бустинг по времени. На 1 225 тестовых поездках MAE — 7,11 против 7,70 минуты."),
+        t("Получите прогноз для новой поездки. Сравните дневные и ночные ошибки и решите, когда переобучать модель."),
       ],
       "cd ops-lab\npython -m pip install -r requirements.txt\npython taxi.py train\npython taxi.py monitor",
       "ops-lab.zip",
+    ) +
+    projectCard(
+      "layers",
+      "lilac",
+      t("Дообучение и другие способы"),
+      t("5 574 реальных SMS. Сравните постоянный ответ, TF-IDF, zero-shot, поиск похожих, замороженную голову, few-shot, LoRA, полное дообучение и продолжение языкового обучения."),
+      [
+        t("Разделите сообщения на train, validation и test. Способ выбирайте по F1 спама на validation."),
+        t("На проверке лучший F1 0,9640 у связки «сначала язык, потом задача». На тесте у неё F1 0,9732."),
+        t("Объясните, почему accuracy 0,8662 у постоянного ответа не годится и почему после теста выбор уже не меняют."),
+      ],
+      "cd tune-lab\npython -m pip install -r requirements.txt\npython tune.py",
+      "tune-lab.zip",
     ) +
     (later
       ? projectCard(
       "target",
       "blue",
-      "Распознавание рукописных цифр",
-      "1 797 изображений. Сравните константный классификатор, логистическую регрессию и SVM по macro-F1.",
+      t("Распознавание рукописных цифр"),
+      t("1 797 изображений. Сравните константный классификатор, логистическую регрессию и SVM по macro-F1."),
       [
-        "Обучите три модели. Зафиксируйте выбранную конфигурацию до теста.",
-        "Изучите матрицу ошибок. На 360 тестовых изображениях SVM ошиблась дважды.",
-        "Проверьте свою цифру и сдвиньте рисунок на пиксель. Объясните, какие данные нужны перед запуском на сканах форм.",
+        t("Обучите три модели. Зафиксируйте выбранную конфигурацию до теста."),
+        t("Изучите матрицу ошибок. На 360 тестовых изображениях SVM ошиблась дважды."),
+        t("Проверьте свою цифру и сдвиньте рисунок на пиксель. Объясните, какие данные нужны перед запуском на сканах форм."),
       ],
       "cd digits-lab\npython -m pip install -r requirements.txt\npython digits.py train\npython digits.py predict two.txt --shift-right 1",
       "digits-lab.zip",
@@ -909,12 +1138,12 @@ function projects() {
     projectCard(
       "layers",
       "amber",
-      "Рекомендательная система MovieLens",
-      "100 000 реальных оценок фильмов от 943 пользователей. Соберите выдачу top-10 из истории, известной на момент запроса.",
+      t("Рекомендательная система MovieLens"),
+      t("100 000 реальных оценок фильмов от 943 пользователей. Соберите выдачу top-10 из истории, известной на момент запроса."),
       [
-        "Сравните популярность с рекомендациями по сходству фильмов. Для нового пользователя предусмотрите запасной вариант.",
-        "На тесте NDCG@10 выросла с 0,26673 до 0,27030, а Recall@10 снизилась с 0,08501 до 0,07475. Решите, что это означает для главной страницы.",
-        "Разделите новых и вернувшихся пользователей. Подготовьте дизайн онлайн-эксперимента до релиза.",
+        t("Сравните популярность с рекомендациями по сходству фильмов. Для нового пользователя предусмотрите запасной вариант."),
+        t("На тесте NDCG@10 выросла с 0,26673 до 0,27030, а Recall@10 снизилась с 0,08501 до 0,07475. Решите, что это означает для главной страницы."),
+        t("Разделите новых и вернувшихся пользователей. Подготовьте дизайн онлайн-эксперимента до релиза."),
       ],
       "cd ranking-lab\npython -m pip install -r requirements.txt\npython rank.py --k 10",
       "ranking-lab.zip",
@@ -923,9 +1152,9 @@ function projects() {
     "</div>" +
     (later
       ? ""
-      : '<section class="panel"><h2>Позже по курсу</h2><p>Распознавание цифр сравнивает классификаторы по macro-F1. Рекомендации разбирают случай, когда две метрики спорят о релизе. Оба проекта ждут, пока закроются учебные модули.</p></section>') +
+      : t('<section class="panel"><h2>Позже по курсу</h2><p>Распознавание цифр сравнивает классификаторы по macro-F1. Рекомендации разбирают случай, когда две метрики спорят о релизе. Оба проекта ждут, пока закроются учебные модули.</p></section>')) +
     (later
-      ? '<section class="panel digit-practice"><div class="overline">Практика разбора ошибок</div><h2>Что видит OCR-модель?</h2><p>Угадайте цифру по изображению 8 × 8. Здесь десять верных прогнозов и обе ошибки из теста. Карточки подобраны для разбора, поэтому точность модели оценивайте по полному тесту.</p><div class="ocr-grid"><div class="pixel-image" role="img" aria-label="Рукописная цифра размером восемь на восемь пикселей"></div><div><strong class="case-id"></strong><div class="digit-options"></div><p role="status">Загрузка примеров…</p><button hidden class="btn secondary digit-next">Следующая цифра</button></div></div></section>'
+      ? t('<section class="panel digit-practice"><div class="overline">Практика разбора ошибок</div><h2>Что видит OCR-модель?</h2><p>Угадайте цифру по изображению 8 × 8. Здесь десять верных прогнозов и обе ошибки из теста. Карточки подобраны для разбора, поэтому точность модели оценивайте по полному тесту.</p><div class="ocr-grid"><div class="pixel-image" role="img" aria-label="Рукописная цифра размером восемь на восемь пикселей"></div><div><strong class="case-id"></strong><div class="digit-options"></div><p role="status">Загрузка примеров…</p><button hidden class="btn secondary digit-next">Следующая цифра</button></div></div></section>')
       : "");
   const digits = view.querySelector(".digit-practice");
   if (digits) digitPractice(digits);
@@ -940,13 +1169,13 @@ function projectCard(k, color, title, desc, steps, cmd, url) {
     desc +
     "</p><ol>" +
     steps.map((x) => "<li>" + x + "</li>").join("") +
-    '</ol><pre tabindex="0" aria-label="Команды запуска"><code>' +
+    t('</ol><pre tabindex="0" aria-label="Команды запуска"><code>') +
     e(cmd) +
     '</code></pre><a class="btn" href="./' +
     url +
     '" download>' +
     icon("download") +
-    "Скачать проект</a></article>"
+    t("Скачать проект</a></article>")
   );
 }
 function render() {
@@ -957,6 +1186,7 @@ function render() {
     "modules",
     "glossary",
     "trading",
+    "tune",
     "lab",
     "projects",
     "interview",
@@ -967,17 +1197,21 @@ function render() {
       ? "lesson"
       : "overview";
   const label = {
-    overview: "Обзор курса",
-    modules: "Учебные модули",
-    lesson: "Учебные модули",
-    glossary: "Словарь",
-    trading: "Торговые системы",
-    lab: "Лаборатория",
-    projects: "Проекты",
-    interview: "Собеседование",
-    models: "Каталог моделей",
+    overview: t("Обзор курса"),
+    modules: t("Учебные модули"),
+    lesson: t("Учебные модули"),
+    glossary: t("Словарь"),
+    trading: t("Торговые системы"),
+    tune: t("Дообучение"),
+    lab: t("Лаборатория"),
+    projects: t("Проекты"),
+    interview: t("Собеседование"),
+    models: t("Каталог моделей"),
   }[section];
-  document.title = label + " · Gradient";
+  document.title =
+    section === "overview"
+      ? t("Gradient: курс машинного обучения")
+      : label + t(" · Gradient: курс машинного обучения");
   document.querySelector("#location").textContent = label;
   document.querySelectorAll("[data-gate='core']").forEach((a) => {
     a.hidden = !coreDone();
@@ -998,6 +1232,7 @@ function render() {
       modules: renderModules,
       glossary: renderGlossary,
       trading: renderTrading,
+      tune: renderTune,
       lab: laboratory,
       projects,
     })[section]();
@@ -1007,20 +1242,23 @@ function render() {
   window.scrollTo(0, 0);
   if (section === "lab" && n === "threshold")
     view.querySelector(".threshold")?.scrollIntoView();
+  markingTerms = true;
+  markTerms(view);
+  markingTerms = false;
 }
 function lockedAdvanced(section) {
   const [m, s] = resume();
   view.innerHTML =
     pagehead(
-      "После модулей",
-      section === "interview" ? "Собеседование закрыто" : "Каталог закрыт",
-      "Раздел откроется, когда будут пройдены все учебные модули. Следующий шаг — «" +
+      t("После модулей"),
+      section === "interview" ? t("Собеседование закрыто") : t("Каталог закрыт"),
+      t("Раздел откроется, когда будут пройдены все учебные модули. Следующий шаг — «") +
         e(course[m].title) +
         "».",
     ) +
     '<p><a class="btn" href="' +
     link(m, s) +
-    '">Сегодня: ' +
+    t('">Сегодня: ') +
     e(course[m].title) +
     "</a></p>";
 }
@@ -1028,6 +1266,22 @@ document.querySelector(".skip").addEventListener("click", (event) => {
   event.preventDefault();
   document.querySelector("main").focus();
 });
+const contactToggle = document.querySelector(".contact-toggle");
+const contactMenu = document.querySelector("#contact-menu");
+function setContactMenu(open) {
+  contactMenu.hidden = !open;
+  contactToggle.setAttribute("aria-expanded", open ? "true" : "false");
+}
+contactToggle.addEventListener("click", () => {
+  setContactMenu(contactMenu.hidden);
+});
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".contact-fab")) setContactMenu(false);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") setContactMenu(false);
+});
+termObserver.observe(view, { childList: true, subtree: true });
 window.addEventListener("hashchange", () => {
   render();
   const heading = view.querySelector("#stage h2") || view.querySelector("h1");

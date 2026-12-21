@@ -88,7 +88,7 @@ async function initRegression(container) {
     rows = await loadPoints();
   } catch {
     container.querySelector(".lab-output").textContent =
-      "Не удалось загрузить данные. Обновите страницу, чтобы повторить.";
+      t("Не удалось загрузить данные. Обновите страницу, чтобы повторить.");
     return;
   }
   if (!container.isConnected) return;
@@ -185,11 +185,11 @@ async function initRegression(container) {
       }),
   );
   container.querySelector(".lab-output").textContent =
-    "Обучение: " +
+    t("Обучение: ") +
     train.length +
-    " · Проверка: " +
+    t(" · Проверка: ") +
     val.length +
-    " (каждая пятая строка).";
+    t(" (каждая пятая строка).");
   draw();
   return draw;
 }

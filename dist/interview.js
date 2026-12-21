@@ -23,18 +23,18 @@ function interview(questionId) {
     (q) => readAnswer(q.id).checks?.filter(Boolean).length === q.rubric.length,
   ).length;
   view.innerHTML = pagehead(
-    "Подготовка к собеседованию",
-    "Интервью ML-инженера",
-    "Сформулируйте ответ вслух, запишите ход решения и разберите уточняющий вопрос. Затем сравните свой ответ с примером и отметьте критерии, которые смогли объяснить самостоятельно.",
+    t("Подготовка к собеседованию"),
+    t("Интервью ML-инженера"),
+    t("Сформулируйте ответ вслух, запишите ход решения и разберите уточняющий вопрос. Затем сравните свой ответ с примером и отметьте критерии, которые смогли объяснить самостоятельно."),
   );
   if (!selected) {
     view.insertAdjacentHTML(
       "beforeend",
-      '<section class="panel exam-head"><div><h2>Пробное интервью</h2><p>Пять вопросов, по одному из каждой темы. Начните с тем, в которых остались пробелы. Результат основан на вашей самооценке.</p><strong>Разобраны все критерии у ' +
+      t('<section class="panel exam-head"><div><h2>Пробное интервью</h2><p>Пять вопросов, по одному из каждой темы. Начните с тем, в которых остались пробелы. Результат основан на вашей самооценке.</p><strong>Разобраны все критерии у ') +
         mastered +
-        " из " +
+        t(" из ") +
         interviewBank.length +
-        ' вопросов</strong></div><button class="btn" id="mock-start">Начать интервью</button></section><div class="bank-grid">' +
+        t(' вопросов</strong></div><button class="btn" id="mock-start">Начать интервью</button></section><div class="bank-grid">') +
         interviewTopics
           .map(
             (topic) =>
@@ -54,8 +54,8 @@ function interview(questionId) {
                     (a.checks
                       ? a.checks.filter(Boolean).length + " / 3"
                       : a.draft
-                        ? "Черновик"
-                        : "Открыть") +
+                        ? t("Черновик")
+                        : t("Открыть")) +
                     "</small></a>"
                   );
                 })
@@ -70,11 +70,11 @@ function interview(questionId) {
       .querySelector(".exam-head")
       .insertAdjacentHTML(
         "afterend",
-        '<section class="panel exam-head"><div><h2>Контрольные кейсы</h2><p>Шесть задач с автоматической проверкой по метрикам, данным, поиску и эксплуатации.</p>' +
+        t('<section class="panel exam-head"><div><h2>Контрольные кейсы</h2><p>Шесть задач с автоматической проверкой по метрикам, данным, поиску и эксплуатации.</p>') +
           (Number.isInteger(earned)
-            ? "<strong>Лучший результат " + earned + " из 6</strong>"
+            ? t("<strong>Лучший результат ") + earned + t(" из 6</strong>")
             : "") +
-          '</div><a class="btn secondary" href="#interview/exam">Решить кейсы</a></section>',
+          t('</div><a class="btn secondary" href="#interview/exam">Решить кейсы</a></section>'),
       );
     document.querySelector("#mock-start").onclick = () => {
       const ids = interviewTopics.map((topic) => {
@@ -130,15 +130,15 @@ function interview(questionId) {
     "beforeend",
     '<section class="panel answer-sheet"><div class="sectionhead"><span class="overline">' +
       e(selected.topic) +
-      '</span><a class="textlink" href="#interview">Все вопросы</a></div>' +
+      t('</span><a class="textlink" href="#interview">Все вопросы</a></div>') +
       (inRound
-        ? '<p class="hint">Вопрос ' + (index + 1) + " из " + ids.length + "</p>"
+        ? t('<p class="hint">Вопрос ') + (index + 1) + t(" из ") + ids.length + "</p>"
         : "") +
       "<h2>" +
       e(selected.question) +
-      "</h2><p><strong>Уточнение интервьюера</strong><br>" +
+      t("</h2><p><strong>Уточнение интервьюера</strong><br>") +
       e(selected.followup) +
-      '</p><label for="response">Ваш ответ</label><textarea id="response" rows="5" placeholder="Запишите расчёт, предположения и способ проверки…"></textarea><button class="btn" id="compare">Сравнить с разбором</button><div id="review"></div><div id="round-result" aria-live="polite"></div></section>',
+      t('</p><label for="response">Ваш ответ</label><textarea id="response" rows="5" placeholder="Запишите расчёт, предположения и способ проверки…"></textarea><button class="btn" id="compare">Сравнить с разбором</button><div id="review"></div><div id="round-result" aria-live="polite"></div></section>'),
   );
   const input = view.querySelector("#response"),
     compare = view.querySelector("#compare"),
@@ -147,9 +147,9 @@ function interview(questionId) {
   const drawReview = () => {
     compare.hidden = true;
     review.innerHTML =
-      "<h3>Пример ответа</h3><p>" +
+      t("<h3>Пример ответа</h3><p>") +
       e(selected.example) +
-      "</p><fieldset><legend>Что вы объяснили самостоятельно?</legend>" +
+      t("</p><fieldset><legend>Что вы объяснили самостоятельно?</legend>") +
       selected.rubric
         .map(
           (v, i) =>
@@ -160,10 +160,10 @@ function interview(questionId) {
             "</label>",
         )
         .join("") +
-      '</fieldset><p class="hint">Пустой пункт — тема для повторения. Оцените каждый критерий, даже если пока пропустили все.</p>' +
+      t('</fieldset><p class="hint">Пустой пункт — тема для повторения. Оцените каждый критерий, даже если пока пропустили все.</p>') +
       (inRound
         ? '<button class="btn secondary" id="round-next">' +
-          (index === ids.length - 1 ? "Подвести итог" : "Следующий вопрос") +
+          (index === ids.length - 1 ? t("Подвести итог") : t("Следующий вопрос")) +
           "</button>"
         : "");
     const checks = Array.from(review.querySelectorAll("input"));
@@ -194,13 +194,13 @@ function interview(questionId) {
         );
         const result = document.querySelector("#round-result");
         result.innerHTML =
-          "<h3>Итог интервью · " +
+          t("<h3>Итог интервью · ") +
           score +
           " / " +
           3 * ids.length +
-          "</h3><p>Критерии для повторения</p>" +
+          t("</h3><p>Критерии для повторения</p>") +
           (score === 3 * ids.length
-            ? "<p>Вы отметили все критерии.</p>"
+            ? t("<p>Вы отметили все критерии.</p>")
             : "<ul>" +
               records
                 .flatMap(({ q, a }) =>
@@ -218,7 +218,7 @@ function interview(questionId) {
                 )
                 .join("") +
               "</ul>") +
-          '<a class="textlink" href="#interview">Вернуться к банку вопросов</a>';
+          t('<a class="textlink" href="#interview">Вернуться к банку вопросов</a>');
         result.scrollIntoView({ block: "nearest" });
       };
   };
